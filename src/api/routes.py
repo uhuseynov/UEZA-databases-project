@@ -10,9 +10,18 @@ from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.api.schemas import AskRequest, AskResponse, ChunkOut, FilterParams, SearchResponse
+from src.api.schemas import (
+    AskRequest,
+    AskResponse,
+    ChunkOut,
+    FilterParams,
+    SearchResponse,
+    StatementOut,
+)
+from src.config import settings
 from src.ingestion.mediawiki import MediaWikiClient, MediaWikiError, WikiArticle
 from src.rag.llm import LLMError
+from src.rag.retriever import describe_search
 from src.rag.service import RAGService
 
 logger = logging.getLogger(__name__)
@@ -92,11 +101,13 @@ async def search(
         logger.exception("Search failed")
         raise HTTPException(status_code=503, detail=DATABASE_ERROR) from exc
 
+    statement = describe_search(k, filters.to_filters(), settings.embedding_dimension)
     return SearchResponse(
         question=q,
         filters=filters.to_filters().as_dict(),
         results=[ChunkOut.from_chunk(chunk) for chunk in chunks],
         timings_ms=timings,
+        statement=StatementOut.from_statement(statement),
     )
 
 
@@ -120,7 +131,8 @@ async def ask(
         logger.error("LLM call failed: %s", exc)
         raise HTTPException(status_code=502, detail=LLM_ERROR) from exc
 
-    return AskResponse.from_answer(answer, filters)
+    statement = describe_search(body.k, filters, settings.embedding_dimension)
+    return AskResponse.from_answer(answer, filters, statement)
 
 
 @router.get("/articles/{title}")

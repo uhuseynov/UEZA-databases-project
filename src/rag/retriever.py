@@ -1,6 +1,7 @@
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal
 
 from sqlalchemy import text
@@ -130,6 +131,44 @@ def build_search_query(
         "LIMIT :k"
     )
     return SearchQuery(sql=sql, params=params)
+
+
+# How the web page shows the query vector: its hex literal has 8 hex digits per dimension.
+VECTOR_PLACEHOLDER = "X'…'"
+
+
+@dataclass(slots=True, frozen=True)
+class SearchStatement:
+    """The statement a search sends, for display (``describe_search``)."""
+
+    sql: str
+    parameters: dict[str, Any]
+    uses_vector_index: bool
+    vector_bytes: int
+
+
+def describe_search(k: int, filters: SearchFilters | None, dimension: int) -> SearchStatement:
+    """The statement ``VectorRetriever.retrieve`` sends for ``k`` and ``filters`` with its
+    defaults (nearest first, the vector as binary), for display.
+
+    The text is the one ``build_search_query`` writes, except the query vector's hex literal,
+    which is shown as ``X'…'``. Without a filter MariaDB answers from the vector index; with
+    one it starts from the filter and computes the distance of every matching chunk
+    (docs/database/Vector-Search.md).
+    """
+    zero = [0.0] * dimension
+    query = build_search_query(zero, k, filters)
+    sql = query.sql.replace(vector_to_hex_literal(zero), VECTOR_PLACEHOLDER)
+    parameters = {
+        name: value.isoformat(sep=" ") if isinstance(value, datetime) else value
+        for name, value in query.params.items()
+    }
+    return SearchStatement(
+        sql=sql,
+        parameters=parameters,
+        uses_vector_index=(filters or SearchFilters()).is_empty(),
+        vector_bytes=4 * dimension,
+    )
 
 
 def _filter_conditions(filters: SearchFilters, params: dict[str, Any]) -> list[str]:

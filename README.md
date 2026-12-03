@@ -70,6 +70,18 @@ LLM_MODEL=qwen2.5:3b
 LLM_API_KEY=ollama
 ```
 
+The page shows the answer with its sources. It also shows how MariaDB found the chunks: the time of each step, the plan, and the statement with its bound parameters. Then it lists the chunks with their distances. These screenshots were taken on our laptop on 3 December 2026, with `qwen2.5:3b` in Ollama on the CPU.
+
+![The web page answering "Which method averages many decision trees trained on random subsets of the data?" with Random forest and Decision tree learning as sources; the panel shows 78 ms for the embedding, 13.9 ms for the MariaDB statement and 38.2 s for the language model, the plan from the vector index and the statement](./docs/images/ui-answer.png)
+
+When no chunk is close enough, the page says so, and the model is not asked:
+
+![The offside question: the closest chunk is at cosine distance 0.437, above the threshold of 0.42, so the language model was not asked](./docs/images/ui-not-found.png)
+
+With a filter, the statement keeps it in the same `WHERE`, and MariaDB starts from the filter:
+
+![A search filtered to the articles linked from "Large language model": the plan says MariaDB starts from the filter and the result is exact, above the statement with the EXISTS subquery and the bound parameters :k and :linked_from](./docs/images/ui-filter.png)
+
 The whole corpus and the evaluation:
 
 ```bash
@@ -213,7 +225,7 @@ Done:
 - live sync with Wikipedia, and the effect of partly replaced chunks on the index
 - the language model's `NOT_FOUND` answers on the same questions
 - a worked SQL example, a stand-alone write-up of the `M` choice, and charts drawn from the reports (`make charts`)
-- a web page that says why an answer was not found: the distance threshold, or the model
+- a web page that says why an answer was not found (the distance threshold, or the model), and shows the SQL statement of each search with its parameters, its plan and the time of each step
 - a snapshot of the loaded database that `make restore` loads in about 20 s, and the measurement repeated after a rebuild and after a restore
 - the same questions on ten times the articles (2,615 articles, 43,207 chunks), with two index cache sizes and two buffer pool sizes
 - the two index behaviours reported to MariaDB: [MDEV-42430](https://jira.mariadb.org/browse/MDEV-42430) (graph statistics after a rebuild) and [MDEV-42431](https://jira.mariadb.org/browse/MDEV-42431) (the whole-cache reset)

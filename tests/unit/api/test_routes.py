@@ -87,6 +87,15 @@ def test_search_returns_chunks_and_passes_filters(client, service):
         "min_length": 5000,
         "edited_since": "2026-01-01T00:00:00",
     }
+    statement = body["statement"]
+    assert "VEC_DISTANCE_COSINE(c.embedding, X'…')" in statement["sql"]
+    assert statement["parameters"] == {
+        "k": 3,
+        "category": "Machine learning",
+        "min_length": 5000,
+        "edited_since": "2026-01-01 00:00:00",
+    }
+    assert statement["uses_vector_index"] is False
     _, question, k, filters = service.calls[0]
     assert (question, k) == ("Which method averages trees?", 3)
     assert filters == SearchFilters(
@@ -122,6 +131,8 @@ def test_ask_returns_answer_with_sources(client, service):
     assert body["sources"] == [{"title": CHUNK.title, "url": CHUNK.url}]
     assert body["filters"] == {"root_category": "Core"}
     assert body["not_found_reason"] is None
+    assert body["statement"]["parameters"] == {"k": 5, "root_category": "Core"}
+    assert body["statement"]["vector_bytes"] == 3072
     assert service.calls[0][3] == SearchFilters(root_category="Core")
 
 

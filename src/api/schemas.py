@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from src.rag.models import Answer, RetrievedChunk, SearchFilters
+from src.rag.retriever import SearchStatement
 
 
 class FilterParams(BaseModel):
@@ -66,6 +67,25 @@ class ChunkOut(BaseModel):
         )
 
 
+class StatementOut(BaseModel):
+    """The SQL statement of the search, as MariaDB received it except for the query vector,
+    which is shown as X'…' (``vector_bytes`` bytes as a hex literal)."""
+
+    sql: str
+    parameters: dict[str, str | int]
+    uses_vector_index: bool
+    vector_bytes: int
+
+    @classmethod
+    def from_statement(cls, statement: SearchStatement) -> StatementOut:
+        return cls(
+            sql=statement.sql,
+            parameters=statement.parameters,
+            uses_vector_index=statement.uses_vector_index,
+            vector_bytes=statement.vector_bytes,
+        )
+
+
 class SourceOut(BaseModel):
     title: str
     url: str | None
@@ -76,6 +96,7 @@ class SearchResponse(BaseModel):
     filters: dict[str, str | int]
     results: list[ChunkOut]
     timings_ms: dict[str, float]
+    statement: StatementOut | None = None
 
 
 class AskResponse(BaseModel):
@@ -90,9 +111,12 @@ class AskResponse(BaseModel):
     # "model": the model read the chunks and replied NOT_FOUND; null when found.
     not_found_reason: Literal["distance", "model"] | None = None
     max_distance: float | None = None
+    statement: StatementOut | None = None
 
     @classmethod
-    def from_answer(cls, answer: Answer, filters: SearchFilters) -> AskResponse:
+    def from_answer(
+        cls, answer: Answer, filters: SearchFilters, statement: SearchStatement | None = None
+    ) -> AskResponse:
         return cls(
             question=answer.question,
             answer=answer.text,
@@ -103,4 +127,5 @@ class AskResponse(BaseModel):
             timings_ms=answer.timings_ms,
             not_found_reason=answer.not_found_reason,
             max_distance=answer.max_distance,
+            statement=StatementOut.from_statement(statement) if statement else None,
         )

@@ -50,6 +50,26 @@
     }
     .chip:hover { border-color: var(--accent); color: var(--accent); }
     #reason { margin-top: 10px; }
+    h2 { font-size: 1.05rem; margin: 0 0 8px; }
+    .timebar { display: flex; gap: 2px; height: 10px; margin: 4px 0 8px; }
+    .timebar span { display: block; height: 100%; min-width: 3px; border-radius: 3px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .85rem; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .t-embed { background: #8a94a6; } .t-db { background: var(--accent); } .t-llm { background: #d9822b; }
+    #plan { margin: 12px 0 0; }
+    pre.sql {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+      margin: 10px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere;
+      font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    pre.sql .kw { color: var(--accent); font-weight: 600; }
+    pre.sql .fn { color: #b5651d; font-weight: 600; }
+    pre.sql .param, pre.sql .vec { color: #2e7d32; }
+    @media (prefers-color-scheme: dark) {
+      pre.sql .fn { color: #e6a15c; } pre.sql .param, pre.sql .vec { color: #7cc47f; }
+    }
+    #parameters code { font-size: .82rem; }
+    #how-card a { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -116,15 +136,24 @@
   </form>
 
   <section id="answer-card" class="card" hidden>
-    <h2 style="font-size:1.05rem;margin:0 0 8px">Answer</h2>
+    <h2>Answer</h2>
     <div id="answer" class="answer"></div>
     <div id="sources" class="sources meta" style="margin-top:10px"></div>
     <div id="reason" class="meta" hidden></div>
   </section>
 
+  <section id="how-card" class="card" hidden>
+    <h2>How MariaDB found the chunks</h2>
+    <div id="timebar" class="timebar" role="img"></div>
+    <div id="legend" class="legend"></div>
+    <p id="plan"></p>
+    <pre id="sql" class="sql"></pre>
+    <div id="parameters" class="meta"></div>
+    <p id="vector-note" class="meta" style="margin:6px 0 0"></p>
+  </section>
+
   <section id="chunks-card" class="card" hidden>
-    <h2 id="chunks-title" style="font-size:1.05rem;margin:0 0 8px">Retrieved chunks</h2>
-    <div id="timings" class="meta" style="margin-bottom:10px"></div>
+    <h2 id="chunks-title">Retrieved chunks</h2>
     <div id="chunks"></div>
   </section>
 </main>
@@ -157,11 +186,9 @@
     return a;
   }
 
-  function showChunks(chunks, timings, title = "Retrieved chunks") {
+  function showChunks(chunks, title = "Retrieved chunks") {
     $("chunks-card").hidden = false;
     $("chunks-title").textContent = title;
-    $("timings").textContent = Object.entries(timings)
-      .map(([name, ms]) => `${name.replace("_ms", "")}: ${ms} ms`).join(" · ");
     const box = $("chunks");
     box.replaceChildren();
     if (chunks.length === 0) box.append(el("p", "No chunks matched these filters.", "meta"));
@@ -173,6 +200,81 @@
       item.append(head, el("p", chunk.text));
       box.append(item);
     });
+  }
+
+  const TIMING_PARTS = [
+    ["embed_ms", "Embedding the question", "t-embed"],
+    ["retrieve_ms", "MariaDB statement", "t-db"],
+    ["llm_ms", "Language model", "t-llm"],
+  ];
+  const SQL_TOKENS = /\b(SELECT|FROM|JOIN|ON|WHERE|AND|ORDER BY|LIMIT|AS|EXISTS)\b|\b(VEC_DISTANCE_COSINE)\b|(:\w+)|(X'…')/g;
+  const DOCS = "https://github.com/uhuseynov/UEZA-databases-project/blob/main/docs/database/";
+
+  function duration(ms) {
+    return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(1)} ms`;
+  }
+
+  // The statement as text nodes and spans: the SQL comes from the server, but it is never
+  // parsed as HTML.
+  function highlight(sql) {
+    const nodes = [];
+    let last = 0;
+    for (const match of sql.matchAll(SQL_TOKENS)) {
+      if (match.index > last) nodes.push(document.createTextNode(sql.slice(last, match.index)));
+      const cls = match[1] ? "kw" : match[2] ? "fn" : match[3] ? "param" : "vec";
+      nodes.push(el("span", match[0], cls));
+      last = match.index + match[0].length;
+    }
+    nodes.push(document.createTextNode(sql.slice(last)));
+    return nodes;
+  }
+
+  // Where the time went, the plan MariaDB uses, and the statement with its bound parameters.
+  function showHow(statement, timings) {
+    $("how-card").hidden = !statement;
+    if (!statement) return;
+
+    const parts = TIMING_PARTS.filter(([key]) => timings[key] > 0);
+    const sum = parts.reduce((total, [key]) => total + timings[key], 0);
+    const bar = $("timebar");
+    const legend = $("legend");
+    bar.replaceChildren();
+    legend.replaceChildren();
+    for (const [key, label, cls] of parts) {
+      const segment = el("span", undefined, cls);
+      segment.style.flexBasis = `${(timings[key] / sum) * 100}%`;
+      segment.title = `${label}: ${duration(timings[key])}`;
+      bar.append(segment);
+      const item = el("span");
+      item.append(el("i", undefined, cls), `${label}: ${duration(timings[key])}`);
+      legend.append(item);
+    }
+    bar.setAttribute("aria-label", parts.map(([key, label]) => `${label} ${duration(timings[key])}`).join(", "));
+    if (timings.total_ms) legend.append(el("span", `Total: ${duration(timings.total_ms)}`, "meta"));
+
+    const k = statement.parameters.k;
+    $("plan").textContent = statement.uses_vector_index
+      ? `No filter, so MariaDB answers from the HNSW vector index: the derived table takes the ${k} nearest ` +
+        "chunks from the graph (ORDER BY distance LIMIT), and only those rows are joined with articles."
+      : "With a filter, MariaDB starts from the filter: it finds the matching articles through their " +
+        `indexes, computes the cosine distance of each of their chunks and keeps the ${k} closest. ` +
+        "The vector index is not used, so the result is exact.";
+
+    $("sql").replaceChildren(...highlight(statement.sql));
+
+    const params = $("parameters");
+    params.replaceChildren("Bound parameters: ");
+    Object.entries(statement.parameters).forEach(([name, value], i) => {
+      if (i) params.append(", ");
+      params.append(el("code", `:${name} = ${typeof value === "number" ? value : `'${value}'`}`));
+    });
+
+    const note = $("vector-note");
+    note.replaceChildren(
+      `X'…' is the question's embedding: ${statement.vector_bytes.toLocaleString("en")} bytes of float32 values, ` +
+      "written into the statement as a hex literal. Sent as text through VEC_FromText, MariaDB would parse " +
+      "it again for every chunk it compares (",
+      link("why", `${DOCS}Vector-Search.md#the-query-vector-text-or-binary`), ").");
   }
 
   // Why an answer is "not found": the API says whether the distance threshold rejected every
@@ -224,6 +326,7 @@
     for (const id of ["ask", "search"]) $(id).disabled = true;
     $("status").className = "";
     $("answer-card").hidden = true;
+    $("how-card").hidden = true;
     $("chunks-card").hidden = true;
     const timer = startTimer(mode === "ask" ? "Searching and asking the model…" : "Searching…");
 
@@ -250,11 +353,13 @@
           : data.not_found_reason === "distance"
             ? "Closest chunks (none under the threshold, not sent to the model)"
             : "Chunks sent to the model";
-        showChunks(data.chunks, data.timings_ms, title);
+        showHow(data.statement, data.timings_ms);
+        showChunks(data.chunks, title);
       } else {
         const params = new URLSearchParams({ q: question, k, ...filters });
         const data = await call(`/search?${params}`);
-        showChunks(data.results, data.timings_ms);
+        showHow(data.statement, data.timings_ms);
+        showChunks(data.results);
       }
       $("status").textContent = "";
     } catch (error) {
