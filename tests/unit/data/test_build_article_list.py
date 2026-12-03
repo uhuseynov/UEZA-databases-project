@@ -230,6 +230,17 @@ def test_the_default_user_agent_is_the_one_of_the_application():
     assert "requests" not in sys.modules.get("data.build_article_list").__dict__
 
 
+def test_the_example_configuration_does_not_replace_the_user_agent_with_one_without_contact():
+    # `make setup` copies .env.example to .env, and a value there overrides the default.
+    example = Path(__file__).resolve().parents[3] / ".env.example"
+    values = [
+        line.split("=", 1)[1]
+        for line in example.read_text(encoding="utf-8").splitlines()
+        if line.startswith("MEDIAWIKI_USER_AGENT=")
+    ]
+    assert all("mailto:" in value for value in values), values
+
+
 # --- failures: nothing is written -----------------------------------------------------------
 
 
