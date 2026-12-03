@@ -44,6 +44,30 @@ def test_faiss_points_match_the_documented_numbers():
     assert points["filtered"]["faiss"]["index_recall"] == pytest.approx(0.871, abs=5e-4)
 
 
+def test_scale_points_match_the_documented_numbers():
+    points = plot_results.scale_points()
+
+    # docs/database/Scale.md: the index without a filter, by corpus, cache and buffer pool
+    assert [(p["articles"], p["cache_mb"], p["pool_mb"]) for p in points["index"]] == [
+        (262, 64, 128),
+        (2615, 64, 128),
+        (2615, 512, 128),
+        (2615, 512, 1024),
+    ]
+    assert [round(p["plain_ms"], 1) for p in points["index"]] == [7.0, 22.9, 10.7, 7.5]
+    assert [round(p["filtered_ms"], 1) for p in points["index"]] == [9.5, 148.0, 112.1, 18.5]
+    assert [round(p["plain_ms"], 1) for p in points["exact"]] == [23.8, 584.2, 74.6]
+
+
+def test_a_report_with_another_buffer_pool_is_refused(monkeypatch):
+    monkeypatch.setattr(
+        plot_results, "SCALE_RUNS", (("20261203-105549_scale-512mb-pool1024mb.json", 512, 128),)
+    )
+
+    with pytest.raises(ValueError, match="another buffer pool"):
+        plot_results.scale_points()
+
+
 @pytest.mark.parametrize(
     ("value", "expected"), [(17.15, "17.2"), (5.092, "5.1"), (134.76, "134.8")]
 )
@@ -55,6 +79,7 @@ def test_the_charts_are_valid_svg_with_both_colour_schemes():
     for content in (
         plot_results.m_sweep_svg(plot_results.m_sweep_points()),
         plot_results.faiss_svg(plot_results.faiss_points()),
+        plot_results.scale_svg(plot_results.scale_points()),
     ):
         root = ET.fromstring(content)
         assert root.tag.endswith("svg")
@@ -66,6 +91,7 @@ def test_the_charts_are_valid_svg_with_both_colour_schemes():
     [
         ("m-sweep.svg", lambda: plot_results.m_sweep_svg(plot_results.m_sweep_points())),
         ("mariadb-vs-faiss.svg", lambda: plot_results.faiss_svg(plot_results.faiss_points())),
+        ("scale.svg", lambda: plot_results.scale_svg(plot_results.scale_points())),
     ],
 )
 def test_the_committed_charts_are_current(name, draw):

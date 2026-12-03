@@ -42,6 +42,22 @@ The distance of the closest chunk is 0.298 on average for the answerable questio
 
 So the threshold filters out questions that are off topic, not questions that are close to the corpus. A lower threshold does not fix that: 0.356 rejects 10 of the 11, but it also takes the context away from 12% of the answerable questions. Those questions are left to the second check, the model answering `NOT_FOUND` when the passages do not contain the answer, measured below.
 
+## Repeating the measurement
+
+On 2 December the run was repeated twice on the same rows, with a new exact search as the reference ([exact-2](../../eval/results/20261202-171555_exact-2.md)). The first repeat followed `make reindex` and a restart ([final-2](../../eval/results/20261202-170225_final-2.md)). The second followed a restore of the [snapshot](../ingestion/Home.md#snapshot) and a restart ([restored](../../eval/results/20261202-170341_restored.md)). Each run built its vector index with `ADD VECTOR INDEX`, `M=16`, on the same 6,144 rows. Index recall is the share of the exact top-10 chunks that the index returned, computed per question by [scripts/compare_runs.py](../../scripts/compare_runs.py) (reports for [30 October](../../eval/results/20261030-195546_compare-final.md) and [2 December](../../eval/results/20261202-171555_compare-builds.md)):
+
+| Run | Index built by | Index recall@10, answerable | Index recall@10, unanswerable | Recall@10 | MRR | Mean ms | Std between passes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| final, 30 October | `make reindex` | 0.998 | 0.809 | 0.950 | 0.733 | 9.2 | 0.68 |
+| final-2, 2 December | `make reindex` | 0.998 | 0.846 | 0.950 | 0.733 | 7.6 | 0.49 |
+| restored, 2 December | `make restore` | 0.998 | 0.809 | 0.950 | 0.733 | 8.7 | 1.75 |
+
+- **The retrieval numbers repeat exactly.** Recall@k and MRR are the same in all three runs. The exact search of 2 December returned the same top 10 as the one of 30 October for all 71 questions, with the same distances. The chunk ids of the five articles re-ingested on 6 November had changed, so they were mapped first ([Live sync](../ingestion/Home.md#live-sync)).
+- **Each build of the index is a different graph.** The three indexes were built on the same rows with the same `M`, yet they returned a different top 10 for 6 of the 71 questions. HNSW draws each node's layer at random during the build. The two indexes of 2 December were built minutes apart on rows with the same ids, and they still differ for two questions (62 and 66).
+- **The index misses on the off-topic questions.** For the answerable questions every build returned 99.8% of the exact top 10. The one chunk it missed, for question 35, did not cost the correct article. For the unanswerable questions, which are about football, tennis and topics near the corpus, the index returned 81 to 85%. A filtered search does not use the index ([Latency](#latency)), so it is exact in every build.
+- **For the not-found check, the index errs in one direction.** The closest chunk the index returns can be farther than the true closest chunk, never closer. So the index can only make a question look more off topic. For question 66 (football), the exact closest distance is 0.493, and two of the three indexes returned 0.536. No decision at `RAG_MAX_DISTANCE=0.42` changed: in all three runs 97% of the answerable questions kept their context and 8 of the 11 unanswerable ones were rejected. A question just under the threshold, however, could be kept by one build and rejected by another. The distances in [Not found](#not-found) come from the 30 October index; with the exact search, the football and tennis questions range from 0.437 to 0.493, not 0.536.
+- **The time changes more between sessions than within one.** The three means are 9.2, 7.6 and 8.7 ms, and the plain questions alone 8.4, 7.0 and 7.2 ms. Within a session the passes differ by 0.5 to 0.7 ms, except in the restored run, whose first and last passes took 10.9 and 10.2 ms (the other three took 7.1 to 7.7 ms). The exact search took 19.3 ms per plain question on 30 October and 23.8 ms on 2 December. So latency figures are compared only within one session, as the sweeps do. Between days, a difference of up to 20% on this laptop is noise, not a change in the database.
+
 ## Answers with the language model
 
 All 71 questions through the same code as `POST /ask`, with `qwen2.5:3b` in Ollama on the laptop's CPU and the top 5 chunks, on 6 November ([report](../../eval/results/20261106-183004_answers.md)):

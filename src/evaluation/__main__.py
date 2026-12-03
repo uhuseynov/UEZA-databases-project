@@ -86,6 +86,9 @@ async def collect_environment(database: Database, config: Settings) -> dict[str,
         environment["mhnsw_max_cache_size"] = (
             await session.execute(text("SELECT @@global.mhnsw_max_cache_size"))
         ).scalar_one()
+        environment["innodb_buffer_pool_size"] = (
+            await session.execute(text("SELECT @@global.innodb_buffer_pool_size"))
+        ).scalar_one()
         create_table = (await session.execute(text("SHOW CREATE TABLE article_chunks"))).one()[1]
     try:
         _, m, distance = vector_index_definition(create_table)

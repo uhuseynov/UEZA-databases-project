@@ -1,0 +1,501 @@
+{
+  "kind": "faiss_baseline",
+  "label": "faiss",
+  "created_at": "2026-12-03T10:57:43+00:00",
+  "config": {
+    "m": 16,
+    "ef_construction": 40,
+    "ef_values": [
+      10,
+      20,
+      40,
+      80,
+      160
+    ],
+    "fetch_values": [
+      10,
+      100,
+      1000
+    ],
+    "ef_two_systems": 40,
+    "runs": 3,
+    "warmup_runs": 1,
+    "k": 10,
+    "threads": 1
+  },
+  "environment": {
+    "python": "3.14.8",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "cpu_count": 12,
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "embedding_dimension": 768,
+    "git_commit": "8ddd13e",
+    "mariadb_version": "12.3.3-MariaDB-ubu2404",
+    "mhnsw_ef_search_default": 40,
+    "articles": 2615,
+    "chunks": 43207,
+    "mhnsw_max_cache_size": 536870912,
+    "innodb_buffer_pool_size": 1073741824,
+    "vector_index_m": 16,
+    "vector_index_distance": "cosine",
+    "faiss_version": "1.15.1"
+  },
+  "corpus": {
+    "chunks": 43207,
+    "dimension": 768,
+    "load_seconds": 7.911
+  },
+  "build": {
+    "flat_seconds": 0.056,
+    "hnsw_seconds": 5.154,
+    "flat_bytes": 132731949,
+    "hnsw_bytes": 138966286
+  },
+  "update": {
+    "chunks": 135,
+    "hnsw_remove": "remove_ids not implemented for this type of index",
+    "flat_remove_ms": 4.677,
+    "flat_add_ms": 1.033,
+    "flat_removed": 135
+  },
+  "exact_agreement": {
+    "plain": 54,
+    "plain_questions": 54,
+    "filtered": 17,
+    "filtered_questions": 17
+  },
+  "filter_ids_sql": {
+    "latency": {
+      "samples": 17,
+      "mean_ms": 29.61,
+      "std_ms": 56.954,
+      "p50_ms": 11.756,
+      "p95_ms": 89.337,
+      "min_ms": 7.414,
+      "max_ms": 246.471
+    },
+    "allowed_chunks": [
+      87,
+      115,
+      158,
+      163,
+      183,
+      238,
+      556,
+      607,
+      667,
+      787,
+      1116,
+      1736,
+      1848,
+      3020,
+      6811,
+      9891,
+      19154
+    ]
+  },
+  "mariadb_server_ms": {
+    "plain": {
+      "samples": 54,
+      "mean_ms": 0.652,
+      "std_ms": 0.223,
+      "p50_ms": 0.641,
+      "p95_ms": 1.024,
+      "min_ms": 0.272,
+      "max_ms": 1.181
+    },
+    "filtered": {
+      "samples": 17,
+      "mean_ms": 11.533,
+      "std_ms": 21.743,
+      "p50_ms": 2.368,
+      "p95_ms": 47.686,
+      "min_ms": 0.632,
+      "max_ms": 86.101
+    }
+  },
+  "plain": [
+    {
+      "method": "FAISS flat (exact)",
+      "ef": null,
+      "questions": 54,
+      "index_recall@10": 1.0,
+      "recall@1": 0.4419,
+      "recall@10": 0.907,
+      "mrr": 0.5988,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 8.274,
+        "std_ms": 0.798,
+        "p50_ms": 7.983,
+        "p95_ms": 9.778,
+        "min_ms": 7.864,
+        "max_ms": 14.206
+      }
+    },
+    {
+      "method": "FAISS HNSW",
+      "ef": 10,
+      "questions": 54,
+      "index_recall@10": 0.7204,
+      "recall@1": 0.3953,
+      "recall@10": 0.7907,
+      "mrr": 0.5132,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 0.061,
+        "std_ms": 0.026,
+        "p50_ms": 0.055,
+        "p95_ms": 0.096,
+        "min_ms": 0.036,
+        "max_ms": 0.233
+      }
+    },
+    {
+      "method": "FAISS HNSW",
+      "ef": 20,
+      "questions": 54,
+      "index_recall@10": 0.8315,
+      "recall@1": 0.4419,
+      "recall@10": 0.907,
+      "mrr": 0.5952,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 0.07,
+        "std_ms": 0.016,
+        "p50_ms": 0.066,
+        "p95_ms": 0.101,
+        "min_ms": 0.052,
+        "max_ms": 0.157
+      }
+    },
+    {
+      "method": "FAISS HNSW",
+      "ef": 40,
+      "questions": 54,
+      "index_recall@10": 0.9037,
+      "recall@1": 0.4419,
+      "recall@10": 0.8837,
+      "mrr": 0.5876,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 0.11,
+        "std_ms": 0.025,
+        "p50_ms": 0.104,
+        "p95_ms": 0.156,
+        "min_ms": 0.079,
+        "max_ms": 0.265
+      }
+    },
+    {
+      "method": "FAISS HNSW",
+      "ef": 80,
+      "questions": 54,
+      "index_recall@10": 0.9537,
+      "recall@1": 0.4419,
+      "recall@10": 0.8837,
+      "mrr": 0.5876,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 0.19,
+        "std_ms": 0.039,
+        "p50_ms": 0.189,
+        "p95_ms": 0.248,
+        "min_ms": 0.114,
+        "max_ms": 0.387
+      }
+    },
+    {
+      "method": "FAISS HNSW",
+      "ef": 160,
+      "questions": 54,
+      "index_recall@10": 0.9796,
+      "recall@1": 0.4419,
+      "recall@10": 0.907,
+      "mrr": 0.5993,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 0.348,
+        "std_ms": 0.059,
+        "p50_ms": 0.348,
+        "p95_ms": 0.435,
+        "min_ms": 0.185,
+        "max_ms": 0.507
+      }
+    },
+    {
+      "method": "MariaDB statement",
+      "ef": null,
+      "questions": 54,
+      "index_recall@10": 0.9778,
+      "recall@1": 0.4419,
+      "recall@10": 0.907,
+      "mrr": 0.5988,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 6.828,
+        "std_ms": 3.96,
+        "p50_ms": 5.891,
+        "p95_ms": 10.258,
+        "min_ms": 4.663,
+        "max_ms": 41.994
+      }
+    },
+    {
+      "method": "FAISS HNSW, then MariaDB for the text",
+      "ef": 40,
+      "questions": 54,
+      "index_recall@10": 0.9037,
+      "recall@1": 0.4419,
+      "recall@10": 0.8837,
+      "mrr": 0.5876,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 162,
+        "mean_ms": 4.931,
+        "std_ms": 1.031,
+        "p50_ms": 4.67,
+        "p95_ms": 6.405,
+        "min_ms": 3.727,
+        "max_ms": 12.742
+      }
+    }
+  ],
+  "filtered": [
+    {
+      "method": "FAISS flat over the allowed ids (exact)",
+      "ef": null,
+      "questions": 17,
+      "index_recall@10": 1.0,
+      "recall@1": 0.5294,
+      "recall@10": 0.8235,
+      "mrr": 0.5767,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.666,
+        "std_ms": 0.926,
+        "p50_ms": 0.272,
+        "p95_ms": 2.852,
+        "min_ms": 0.141,
+        "max_ms": 3.798
+      }
+    },
+    {
+      "method": "FAISS HNSW with the allowed ids as selector",
+      "ef": 10,
+      "questions": 17,
+      "index_recall@10": 0.6941,
+      "recall@1": 0.4706,
+      "recall@10": 0.7059,
+      "mrr": 0.5177,
+      "returned_mean": 9.1765,
+      "fewer_than_k": 2,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.072,
+        "std_ms": 0.017,
+        "p50_ms": 0.067,
+        "p95_ms": 0.104,
+        "min_ms": 0.048,
+        "max_ms": 0.117
+      }
+    },
+    {
+      "method": "FAISS HNSW with the allowed ids as selector",
+      "ef": 20,
+      "questions": 17,
+      "index_recall@10": 0.7353,
+      "recall@1": 0.4706,
+      "recall@10": 0.7059,
+      "mrr": 0.5128,
+      "returned_mean": 9.4118,
+      "fewer_than_k": 2,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.088,
+        "std_ms": 0.016,
+        "p50_ms": 0.086,
+        "p95_ms": 0.117,
+        "min_ms": 0.064,
+        "max_ms": 0.129
+      }
+    },
+    {
+      "method": "FAISS HNSW with the allowed ids as selector",
+      "ef": 40,
+      "questions": 17,
+      "index_recall@10": 0.8118,
+      "recall@1": 0.4706,
+      "recall@10": 0.8235,
+      "mrr": 0.5408,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.133,
+        "std_ms": 0.02,
+        "p50_ms": 0.133,
+        "p95_ms": 0.165,
+        "min_ms": 0.102,
+        "max_ms": 0.184
+      }
+    },
+    {
+      "method": "FAISS HNSW with the allowed ids as selector",
+      "ef": 80,
+      "questions": 17,
+      "index_recall@10": 0.9353,
+      "recall@1": 0.5294,
+      "recall@10": 0.8235,
+      "mrr": 0.5868,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.225,
+        "std_ms": 0.029,
+        "p50_ms": 0.228,
+        "p95_ms": 0.272,
+        "min_ms": 0.172,
+        "max_ms": 0.284
+      }
+    },
+    {
+      "method": "FAISS HNSW with the allowed ids as selector",
+      "ef": 160,
+      "questions": 17,
+      "index_recall@10": 0.9706,
+      "recall@1": 0.5294,
+      "recall@10": 0.8235,
+      "mrr": 0.5845,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.394,
+        "std_ms": 0.049,
+        "p50_ms": 0.39,
+        "p95_ms": 0.472,
+        "min_ms": 0.281,
+        "max_ms": 0.488
+      }
+    },
+    {
+      "method": "FAISS HNSW, 10 nearest, then filter",
+      "ef": 40,
+      "questions": 17,
+      "index_recall@10": 0.4588,
+      "recall@1": 0.4706,
+      "recall@10": 0.5882,
+      "mrr": 0.4863,
+      "returned_mean": 4.5882,
+      "fewer_than_k": 17,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.242,
+        "std_ms": 0.2,
+        "p50_ms": 0.152,
+        "p95_ms": 0.703,
+        "min_ms": 0.104,
+        "max_ms": 0.951
+      }
+    },
+    {
+      "method": "FAISS HNSW, 100 nearest, then filter",
+      "ef": 100,
+      "questions": 17,
+      "index_recall@10": 0.9118,
+      "recall@1": 0.5294,
+      "recall@10": 0.8235,
+      "mrr": 0.5845,
+      "returned_mean": 9.1765,
+      "fewer_than_k": 2,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 0.403,
+        "std_ms": 0.222,
+        "p50_ms": 0.319,
+        "p95_ms": 0.891,
+        "min_ms": 0.208,
+        "max_ms": 1.249
+      }
+    },
+    {
+      "method": "FAISS HNSW, 1000 nearest, then filter",
+      "ef": 1000,
+      "questions": 17,
+      "index_recall@10": 1.0,
+      "recall@1": 0.5294,
+      "recall@10": 0.8235,
+      "mrr": 0.5767,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 3.609,
+        "std_ms": 0.515,
+        "p50_ms": 3.485,
+        "p95_ms": 4.461,
+        "min_ms": 2.951,
+        "max_ms": 5.342
+      }
+    },
+    {
+      "method": "MariaDB statement",
+      "ef": null,
+      "questions": 17,
+      "index_recall@10": 1.0,
+      "recall@1": 0.5294,
+      "recall@10": 0.8235,
+      "mrr": 0.5767,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 17.922,
+        "std_ms": 21.91,
+        "p50_ms": 8.488,
+        "p95_ms": 77.582,
+        "min_ms": 5.238,
+        "max_ms": 93.252
+      }
+    },
+    {
+      "method": "MariaDB ids, FAISS HNSW with selector, MariaDB text",
+      "ef": 40,
+      "questions": 17,
+      "index_recall@10": 0.8118,
+      "recall@1": 0.4706,
+      "recall@10": 0.8235,
+      "mrr": 0.5408,
+      "returned_mean": 10.0,
+      "fewer_than_k": 0,
+      "latency": {
+        "samples": 51,
+        "mean_ms": 22.203,
+        "std_ms": 20.652,
+        "p50_ms": 13.018,
+        "p95_ms": 76.884,
+        "min_ms": 8.702,
+        "max_ms": 84.953
+      }
+    }
+  ]
+}

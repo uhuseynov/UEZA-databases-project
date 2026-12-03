@@ -1,0 +1,251 @@
+{
+  "kind": "ef_search_sweep",
+  "created_at": "2026-12-03T10:56:37+00:00",
+  "config": {
+    "ef_values": [
+      20,
+      40,
+      80,
+      160
+    ],
+    "runs": 3,
+    "warmup_runs": 1,
+    "k": 10,
+    "shape": "nearest_first",
+    "vector_format": "binary"
+  },
+  "environment": {
+    "python": "3.14.8",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "cpu_count": 12,
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "embedding_dimension": 768,
+    "git_commit": "8ddd13e",
+    "mariadb_version": "12.3.3-MariaDB-ubu2404",
+    "mhnsw_ef_search_default": 40,
+    "articles": 2615,
+    "chunks": 43207,
+    "mhnsw_max_cache_size": 536870912,
+    "innodb_buffer_pool_size": 1073741824,
+    "vector_index_m": 16,
+    "vector_index_distance": "cosine"
+  },
+  "rows": [
+    {
+      "ef_search": "exact",
+      "index_recall@10": 1.0,
+      "index_recall@10_plain": 1.0,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 60.687,
+        "std_ms": 25.982,
+        "p50_ms": 71.464,
+        "p95_ms": 80.534,
+        "min_ms": 6.248,
+        "max_ms": 115.992
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 73.123,
+        "std_ms": 3.738,
+        "p50_ms": 71.931,
+        "p95_ms": 79.99,
+        "min_ms": 68.864,
+        "max_ms": 91.165
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 21.185,
+        "std_ms": 26.919,
+        "p50_ms": 10.333,
+        "p95_ms": 84.707,
+        "min_ms": 6.248,
+        "max_ms": 115.992
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 20,
+      "index_recall@10": 0.9789,
+      "index_recall@10_plain": 0.9722,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 11.198,
+        "std_ms": 11.636,
+        "p50_ms": 8.329,
+        "p95_ms": 18.909,
+        "min_ms": 6.158,
+        "max_ms": 96.16
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 8.5,
+        "std_ms": 2.983,
+        "p50_ms": 7.966,
+        "p95_ms": 11.339,
+        "min_ms": 6.158,
+        "max_ms": 40.078
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 19.767,
+        "std_ms": 21.141,
+        "p50_ms": 12.05,
+        "p95_ms": 68.6,
+        "min_ms": 7.047,
+        "max_ms": 96.16
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 40,
+      "index_recall@10": 0.9831,
+      "index_recall@10_plain": 0.9778,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 11.529,
+        "std_ms": 11.65,
+        "p50_ms": 8.645,
+        "p95_ms": 22.22,
+        "min_ms": 6.182,
+        "max_ms": 91.783
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 8.622,
+        "std_ms": 2.08,
+        "p50_ms": 8.195,
+        "p95_ms": 11.674,
+        "min_ms": 6.182,
+        "max_ms": 23.947
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 20.762,
+        "std_ms": 21.147,
+        "p50_ms": 12.016,
+        "p95_ms": 70.462,
+        "min_ms": 7.238,
+        "max_ms": 91.783
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 80,
+      "index_recall@10": 0.9901,
+      "index_recall@10_plain": 0.987,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 11.943,
+        "std_ms": 11.722,
+        "p50_ms": 9.02,
+        "p95_ms": 29.297,
+        "min_ms": 7.016,
+        "max_ms": 92.766
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 9.292,
+        "std_ms": 4.262,
+        "p50_ms": 8.593,
+        "p95_ms": 12.085,
+        "min_ms": 7.016,
+        "max_ms": 55.804
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 20.364,
+        "std_ms": 20.714,
+        "p50_ms": 11.549,
+        "p95_ms": 68.846,
+        "min_ms": 7.347,
+        "max_ms": 92.766
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 160,
+      "index_recall@10": 0.9915,
+      "index_recall@10_plain": 0.9889,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 11.947,
+        "std_ms": 11.281,
+        "p50_ms": 9.408,
+        "p95_ms": 19.162,
+        "min_ms": 6.702,
+        "max_ms": 93.628
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 9.338,
+        "std_ms": 1.663,
+        "p50_ms": 9.09,
+        "p95_ms": 11.939,
+        "min_ms": 6.702,
+        "max_ms": 18.916
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 20.234,
+        "std_ms": 20.942,
+        "p50_ms": 12.843,
+        "p95_ms": 71.067,
+        "min_ms": 7.488,
+        "max_ms": 93.628
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    }
+  ],
+  "label": "scale-512mb-pool1024mb-ef-sweep"
+}

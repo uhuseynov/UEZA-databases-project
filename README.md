@@ -13,6 +13,42 @@ UEZA answers questions about 262 English Wikipedia articles on artificial intell
 - Next to FAISS on the same vectors, MariaDB loses on raw search speed and wins once the application needs the text and the filters: FAISS plus a query for the text took 6.3 ms per plain question against MariaDB's 5.1 ms, and a filtered question 17 ms and 87% of the exact answer against 8.4 ms and the exact answer ([FAISS Baseline](./docs/database/FAISS-Baseline.md)).
 - Not one of the 11 unanswerable questions got an answer: the distance threshold rejected 8 and the language model answered `NOT_FOUND` for the other 3. The small local model we used (`qwen2.5:3b`) also refused 18 of the 60 answerable ones ([Answers](./docs/evaluation/Results.md#answers-with-the-language-model)).
 - A live sync checks all 262 articles against Wikipedia in 2.7 s and loads only the changed ones again; 184 had changed since our snapshot ([Live sync](./docs/evaluation/Results.md#live-sync)).
+- Repeated on 2 December, once after rebuilding the index and once after restoring the database from its snapshot, the retrieval numbers came out the same to the last digit. The mean search time moved between 7.6 and 9.2 ms from one day to another ([Repeating the measurement](./docs/evaluation/Results.md#repeating-the-measurement)).
+- On ten times the articles (2,615, 43,207 chunks) the index still returned 98% of the exact top 10. A search without a filter took 7.5 ms, once the index cache held the 84.6 MB graph and the buffer pool held the 222.7 MB table. With the memory settings of the small corpus it took 22.9 ms, and the exact search 584 ms. The right article fell out of the top 10 more often (Recall@10 0.883), because the added pages compete with it ([Scale](./docs/database/Scale.md)).
+
+## Try it in one minute
+
+You need only Docker and `make`. `make example` starts MariaDB and runs [examples/vector_search.sql](./examples/vector_search.sql) in the MariaDB client. Without `make`, start the database with `docker compose up -d --wait db` and run `Get-Content examples/vector_search.sql | docker compose exec -T db mariadb --table -vvv -uueza -pueza_password ueza_db` in PowerShell, or the same with `< examples/vector_search.sql` in another shell. The file creates ten chunks with 4-dimensional vectors you can read; the dimensions stand for "machine learning", "images", "language" and "games". It searches them and then drops its tables again. The first search asks for chunks about language:
+
+```sql
+SELECT a.title, c.chunk_index,
+       VEC_DISTANCE_COSINE(c.embedding, VEC_FromText('[0.2, 0.0, 1.0, 0.0]')) AS distance
+FROM example_chunks c
+JOIN example_articles a ON a.id = c.article_id
+ORDER BY distance
+LIMIT 3;
+```
+
+```text
++----------------------+-------------+---------------------+
+| title                | chunk_index | distance            |
++----------------------+-------------+---------------------+
+| Word embedding       |           0 | 0.00772211724393812 |
+| Large language model |           0 | 0.04006311958364106 |
+| Large language model |           1 | 0.06132068814750591 |
++----------------------+-------------+---------------------+
+```
+
+The rest of the file covers six more steps:
+
+- The same search with the vector in its binary form, `X'CDCC4C3E000000000000803F00000000'`. It returns the same three rows.
+- An image search with a filter in the same statement. `WHERE a.article_length > 50000` removes "Image segmentation" and lets AlphaGo in, at distance 0.762.
+- "Linked from Large language model", written as a join.
+- The exact search.
+- A transaction that adds a "Transformer" chunk. The new chunk becomes the closest result (0.0011).
+- A `ROLLBACK` that removes the chunk again.
+
+This output is from MariaDB 12.3.3 on 2 December 2026, and an integration test checks the same results.
 
 ## Quick start
 
@@ -34,10 +70,23 @@ LLM_MODEL=qwen2.5:3b
 LLM_API_KEY=ollama
 ```
 
+The page shows the answer with its sources. It also shows how MariaDB found the chunks: the time of each step, the plan, and the statement with its bound parameters. Then it lists the chunks with their distances. These screenshots were taken on our laptop on 3 December 2026, with `qwen2.5:3b` in Ollama on the CPU.
+
+![The web page answering "Which method averages many decision trees trained on random subsets of the data?" with Random forest and Decision tree learning as sources; the panel shows 78 ms for the embedding, 13.9 ms for the MariaDB statement and 38.2 s for the language model, the plan from the vector index and the statement](./docs/images/ui-answer.png)
+
+When no chunk is close enough, the page says so, and the model is not asked:
+
+![The offside question: the closest chunk is at cosine distance 0.437, above the threshold of 0.42, so the language model was not asked](./docs/images/ui-not-found.png)
+
+With a filter, the statement keeps it in the same `WHERE`, and MariaDB starts from the filter:
+
+![A search filtered to the articles linked from "Large language model": the plan says MariaDB starts from the filter and the result is exact, above the statement with the EXISTS subquery and the bound parameters :k and :linked_from](./docs/images/ui-filter.png)
+
 The whole corpus and the evaluation:
 
 ```bash
-make ingest            # all 262 articles; about an hour on our laptop CPU
+make restore           # the measured database from its snapshot, in about 20 s (downloaded from the latest release)
+make ingest            # or all 262 articles from Wikipedia; about an hour on our laptop CPU
 make ingest-check      # every article present, chunks complete, no orphan rows
 make eval              # Recall@K, MRR, latency, not-found analysis
 make reindex           # rebuild the vector index (make ingest does it after replacing articles)
@@ -47,7 +96,7 @@ uv run python -m src.evaluation faiss           # FAISS on the same vectors, nex
 uv run python -m src.evaluation answers         # every question through the language model
 ```
 
-One article of the snapshot has since been deleted from Wikipedia, so a fresh `make ingest` loads 261 of the 262 articles (6,127 chunks) and reports the missing one as a failure. The results in this README were measured on all 262; a fresh run on the 261 gave the same Recall@10 (0.950) and MRR (0.733).
+One article of the snapshot, "Geospatial foundation model", has since been deleted from Wikipedia, so a fresh `make ingest` loads 261 of the 262 articles (6,127 chunks) and reports the missing one as a failure. The results in this README were measured on all 262; a fresh run on the 261 gave the same Recall@10 (0.950) and MRR (0.733). `make restore` loads all 262 as they were measured, with the same ids, text and vectors ([Snapshot](./docs/ingestion/Home.md#snapshot)).
 
 `docker-compose.yml` starts MariaDB with two vector settings, `mhnsw_ef_search=40` and a 64 MB index cache. If your database container was created before they were added, `docker compose up -d --wait db` recreates it with them; the data stays in its volume.
 
@@ -102,7 +151,7 @@ ORDER BY n.distance;
 
 The derived table gives the vector index its own `LIMIT 10`, `X'...'` is the query vector in the binary format of a `VECTOR` column, and every filter value is a bound parameter. A question with filters keeps them in one `WHERE`, and MariaDB then plans the search from the filter. The filters (category, root category, article length, edit date, "linked from"), why the statement is written this way and the exact search used as a baseline are in [Retrieval and RAG](./docs/rag/Home.md#the-search-statement).
 
-To try the technique by hand, `make example` runs [examples/vector_search.sql](./examples/vector_search.sql) in the MariaDB client: ten hand-made chunks with 4-dimensional vectors you can read, a nearest-neighbour search, the query vector in binary, a filter and a join in the same statement, the exact search, and a transaction that rolls a vector back. Each query says what it should return, and an integration test checks that it does. It creates and drops its own tables.
+The same statement on ten hand-made chunks, with its output, is in [Try it in one minute](#try-it-in-one-minute); each query in [examples/vector_search.sql](./examples/vector_search.sql) says what it should return.
 
 ## What we learned about the vector index
 
@@ -114,12 +163,16 @@ Each point was tested by changing that one thing and nothing else. The numbers a
 - **After a rebuild, InnoDB thinks the graph is empty.** `ADD VECTOR INDEX` leaves the hidden graph table with the statistics of 0 rows, and after a restart MariaDB sizes every search by that number: index recall stayed near 0.9 for every `M`. Inserting and deleting one row after the rebuild makes InnoDB count the table; `make reindex` does that. Reported as [MDEV-42430](https://jira.mariadb.org/browse/MDEV-42430).
 - **Deleted vectors stay in the graph until a rebuild.** After every chunk was replaced, the graph no longer fit the default 16 MB index cache, which MariaDB then drops after every search. We run with 64 MB and rebuild after large changes; with the nearest-first statement, replacing every chunk now costs about 3 ms per search. Reported as [MDEV-42431](https://jira.mariadb.org/browse/MDEV-42431).
 - **With a filter, MariaDB starts from the filter.** It reads the chunks of the matching articles and computes their distances, so filtered searches are exact.
+- **On ten times the articles, the index needs memory, and the default memory settings are too small.** The graph table needs about 2 KB per chunk in the index cache. At 43,207 chunks the graph was 84.6 MB and did not fit our 64 MB cache, and the 222.7 MB chunk table did not fit InnoDB's default 128 MB buffer pool. A search without a filter took 22.9 ms. With 512 MB of cache and a 1 GB buffer pool it took 7.5 ms, and filtered searches took 18.5 ms instead of 148 ms ([Scale](./docs/database/Scale.md)).
+- **Every build of the index is a different graph.** We built the index three times on the same rows with `M=16`. Each build returned 99.8% of the exact top 10 for the answerable questions, so the correct articles stayed the same. For the off-topic questions the builds returned only 81 to 85% of the exact top 10, and the top 10 differed between builds for 6 of the 11. The index can return a closest chunk farther than the true one, never closer, so the not-found threshold can only err toward rejecting a question ([Repeating the measurement](./docs/evaluation/Results.md#repeating-the-measurement)).
 
 ![Choosing M: index recall rises with M, the right article in the top 10 stops rising at M=8, and the index build grows from 2 s to 135 s](./docs/images/m-sweep.svg)
 
+![Search time on 262 and 2,615 articles: with the index, 7.0 ms on 262 articles; on 2,615, 22.9 ms with the small cache and buffer pool and 7.5 ms with 512 MB cache and 1 GB pool. With a filter 9.5, 148.0 and 18.5 ms; the exact search 23.8, 584.2 and 74.6 ms](./docs/images/scale.svg)
+
 ## Why MariaDB and not a separate vector store
 
-- **Filters and the vector search are one statement.** A filtered question takes 8.4 ms and gets the exact answer. FAISS has no metadata, so it first needs the ids of the allowed chunks from MariaDB: 17.2 ms and 87% of the exact answer. The usual shortcut, "fetch the 10 nearest chunks, then filter", returned fewer than 10 chunks for 16 of the 17 filtered questions ([FAISS Baseline](./docs/database/FAISS-Baseline.md)).
+- **Filters and the vector search are one statement.** A filtered question takes 8.4 ms and gets the exact answer. FAISS has no metadata, so it first needs the ids of the allowed chunks from MariaDB: 17.2 ms and 87% of the exact answer. On 43,207 chunks the result held when the table fit in the buffer pool: 17.9 ms, exact, against 22.2 ms and 81% ([Scale](./docs/database/Scale.md#next-to-faiss)). The usual shortcut, "fetch the 10 nearest chunks, then filter", returned fewer than 10 chunks for 16 of the 17 filtered questions ([FAISS Baseline](./docs/database/FAISS-Baseline.md)).
 - **Joins with the rest of the data.** "Linked from article X" is a join over the links table. A separate vector store would need the links copied into its metadata and kept in sync.
 - **One transaction per article.** The ingest and the sync replace an article's metadata, categories, links, chunks and vectors together, so there is no second system to update and no moment in which the two disagree. FAISS's HNSW index cannot even delete a vector.
 - **One system** to run, back up and secure.
@@ -128,13 +181,14 @@ Each point was tested by changing that one thing and nothing else. The numbers a
 
 ## Where this approach loses
 
-- **A separate index searches faster.** FAISS's HNSW search took 0.09 ms, MariaDB's 0.46 ms inside the server, and FAISS built the index 9 times faster (0.6 s against 5.5 s). An application that needs no text and no filters from a database is faster with FAISS.
+- **A separate index searches faster.** FAISS's HNSW search took 0.09 ms, MariaDB's 0.46 ms inside the server, and FAISS built the index 9 times faster (0.6 s against 5.5 s). An application that needs no text and no filters from a database is faster with FAISS. On 43,207 chunks, FAISS plus a query for the text was faster without a filter too: 4.9 ms, against 6.8 ms. FAISS found 90% of the exact top 10 and MariaDB 98%.
 - **The index needs looking after.** Deleted vectors, the small default cache and the statistics after a rebuild each first showed up as a puzzling measurement. We work around all three, but a team that does not measure would not notice them.
 - **Small details decide the speed, and `EXPLAIN` shows neither.** The vector as text made searches up to 25 times slower; the join in the same `SELECT` made the index search most of the graph.
 - **The query vector is part of the SQL text.** The driver cannot send bytes as a parameter, so each search carries a 6 KB hex literal, built from validated floats only.
-- **Weak filters scan, and large `M` rebuilds slowly.** A filter that keeps most of the table still gets the exact plan, at most the cost of a full scan here but growing with the corpus; `M=64` takes 135 s to build.
+- **Weak filters scan, and large `M` rebuilds slowly.** A filter that keeps most of the table still gets the exact plan. On 43,207 chunks, "linked from Artificial intelligence" matched 909 articles and took 93 ms, or up to 1 s with the default buffer pool. `M=64` takes 135 s to build for 6,144 chunks.
 - **One vector index per table, tied to one dimension.** Comparing a 384-dimensional model needs a second table.
-- **Not measured:** concurrent searches, the memory of the index and a larger corpus.
+- **Memory grows with the corpus, and the defaults do not.** The 64 MB index cache and the 128 MB buffer pool fit the 262 articles, but not ten times as many ([Scale](./docs/database/Scale.md)).
+- **Not measured:** concurrent searches.
 
 ## Data model
 
@@ -153,7 +207,7 @@ Every column and where it comes from: [Data Model](./docs/database/Data-Model.md
 - [Architecture](./docs/architecture/Home.md): modules, dependency directions, the ingest and query flows
 - [Data decisions](./docs/data_decisions.md): topic, the 262 articles, cleaning and chunking rules
 - [Ingestion](./docs/ingestion/Home.md): MediaWiki client, cache, rate limiting, live sync
-- [Database](./docs/database/Home.md): [data model](./docs/database/Data-Model.md), [schema management](./docs/database/Schema.md), [vector search and index parameters](./docs/database/Vector-Search.md), [vector index state](./docs/database/Index-State.md), [choosing M](./docs/database/Choosing-M.md), [FAISS baseline](./docs/database/FAISS-Baseline.md)
+- [Database](./docs/database/Home.md): [data model](./docs/database/Data-Model.md), [schema management](./docs/database/Schema.md), [vector search and index parameters](./docs/database/Vector-Search.md), [vector index state](./docs/database/Index-State.md), [choosing M](./docs/database/Choosing-M.md), [FAISS baseline](./docs/database/FAISS-Baseline.md), [scale](./docs/database/Scale.md)
 - [Findings](./docs/database/Findings.md): what we learned about the vector index, why MariaDB, where it loses, in more detail
 - [Worked example](./examples/vector_search.sql): the technique in one SQL file, `make example`
 - [Retrieval and RAG](./docs/rag/Home.md): the search statement, the prompt, the not-found logic, the API
@@ -171,14 +225,16 @@ Done:
 - live sync with Wikipedia, and the effect of partly replaced chunks on the index
 - the language model's `NOT_FOUND` answers on the same questions
 - a worked SQL example, a stand-alone write-up of the `M` choice, and charts drawn from the reports (`make charts`)
-- a web page that says why an answer was not found: the distance threshold, or the model
+- a web page that says why an answer was not found (the distance threshold, or the model), and shows the SQL statement of each search with its parameters, its plan and the time of each step
+- a snapshot of the loaded database that `make restore` loads in about 20 s, and the measurement repeated after a rebuild and after a restore
+- the same questions on ten times the articles (2,615 articles, 43,207 chunks), with two index cache sizes and two buffer pool sizes
 - the two index behaviours reported to MariaDB: [MDEV-42430](https://jira.mariadb.org/browse/MDEV-42430) (graph statistics after a rebuild) and [MDEV-42431](https://jira.mariadb.org/browse/MDEV-42431) (the whole-cache reset)
 
 Not done, as future work:
 
 - chunk sizes (configs B and C) and other embedding models compared on the same questions; each needs a full re-ingest, and another dimension needs a second table
 - a larger language model, or a less strict prompt, against the refusals of the 3B model
-- concurrent searches and a larger corpus
+- concurrent searches
 
 ## Team
 
@@ -191,4 +247,4 @@ Not done, as future work:
 
 The code is released under the [MIT License](./LICENSE).
 
-The article text comes from English Wikipedia, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The repository does not contain it: it stores only the article titles, page ids and metadata (`data/articles.csv`) and our own questions, and the ingest fetches the text from the MediaWiki API. The embedding model `BAAI/bge-base-en-v1.5` is under the MIT License.
+The article text comes from English Wikipedia, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The repository does not contain it: it stores only the article titles, page ids and metadata (`data/articles.csv`) and our own questions, and the ingest fetches the text from the MediaWiki API. The database snapshot attached to the releases does contain it, and is published under the same licence, with the attribution in its header ([Snapshot](./docs/ingestion/Home.md#snapshot)). The embedding model `BAAI/bge-base-en-v1.5` is under the MIT License.

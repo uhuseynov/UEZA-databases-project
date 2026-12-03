@@ -501,6 +501,22 @@ async def test_rebuild_with_another_m_and_back(database: Database) -> None:
     assert await repository.vector_index() == (name, m, distance)
 
 
+async def test_drop_and_add_the_vector_index(database: Database) -> None:
+    repository = ArticleRepository(database, settings.embedding_dimension)
+    definition = await repository.vector_index()
+
+    try:
+        assert await repository.drop_vector_index() == definition
+        assert await repository.drop_vector_index() is None
+        with pytest.raises(ValueError, match="no vector index"):
+            await repository.rebuild_vector_index()
+    finally:
+        name, m, distance = definition
+        await repository.add_vector_index(m=m, distance=distance, name=name)
+
+    assert await repository.vector_index() == definition
+
+
 async def test_chunk_counts_cover_every_article(database: Database) -> None:
     repository = ArticleRepository(database, settings.embedding_dimension)
 

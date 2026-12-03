@@ -1,0 +1,250 @@
+{
+  "kind": "ef_search_sweep",
+  "created_at": "2026-12-03T03:47:21+00:00",
+  "config": {
+    "ef_values": [
+      20,
+      40,
+      80,
+      160
+    ],
+    "runs": 3,
+    "warmup_runs": 1,
+    "k": 10,
+    "shape": "nearest_first",
+    "vector_format": "binary"
+  },
+  "environment": {
+    "python": "3.14.8",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "cpu_count": 12,
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "embedding_dimension": 768,
+    "git_commit": "8ddd13e",
+    "mariadb_version": "12.3.3-MariaDB-ubu2404",
+    "mhnsw_ef_search_default": 40,
+    "articles": 2615,
+    "chunks": 43207,
+    "mhnsw_max_cache_size": 67108864,
+    "vector_index_m": 16,
+    "vector_index_distance": "cosine"
+  },
+  "rows": [
+    {
+      "ef_search": "exact",
+      "index_recall@10": 1.0,
+      "index_recall@10_plain": 1.0,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 515.987,
+        "std_ms": 246.749,
+        "p50_ms": 607.821,
+        "p95_ms": 747.408,
+        "min_ms": 13.714,
+        "max_ms": 1028.799
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 632.771,
+        "std_ms": 60.493,
+        "p50_ms": 619.247,
+        "p95_ms": 745.597,
+        "min_ms": 560.774,
+        "max_ms": 977.498
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 145.026,
+        "std_ms": 248.628,
+        "p50_ms": 36.695,
+        "p95_ms": 750.918,
+        "min_ms": 13.714,
+        "max_ms": 1028.799
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 20,
+      "index_recall@10": 0.9761,
+      "index_recall@10_plain": 0.9685,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 54.758,
+        "std_ms": 119.69,
+        "p50_ms": 26.038,
+        "p95_ms": 140.261,
+        "min_ms": 12.166,
+        "max_ms": 933.876
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 28.974,
+        "std_ms": 12.311,
+        "p50_ms": 25.02,
+        "p95_ms": 55.582,
+        "min_ms": 12.166,
+        "max_ms": 67.293
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 136.661,
+        "std_ms": 226.4,
+        "p50_ms": 36.133,
+        "p95_ms": 656.444,
+        "min_ms": 13.232,
+        "max_ms": 933.876
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 40,
+      "index_recall@10": 0.9789,
+      "index_recall@10_plain": 0.9722,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 56.686,
+        "std_ms": 128.097,
+        "p50_ms": 27.963,
+        "p95_ms": 138.199,
+        "min_ms": 11.925,
+        "max_ms": 1113.921
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 31.355,
+        "std_ms": 15.148,
+        "p50_ms": 27.531,
+        "p95_ms": 61.59,
+        "min_ms": 11.925,
+        "max_ms": 94.194
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 137.146,
+        "std_ms": 245.261,
+        "p50_ms": 31.403,
+        "p95_ms": 641.658,
+        "min_ms": 12.797,
+        "max_ms": 1113.921
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 80,
+      "index_recall@10": 0.9887,
+      "index_recall@10_plain": 0.9852,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 59.408,
+        "std_ms": 121.427,
+        "p50_ms": 31.444,
+        "p95_ms": 157.002,
+        "min_ms": 11.214,
+        "max_ms": 990.192
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 34.58,
+        "std_ms": 17.318,
+        "p50_ms": 30.191,
+        "p95_ms": 74.027,
+        "min_ms": 11.214,
+        "max_ms": 100.097
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 138.274,
+        "std_ms": 230.672,
+        "p50_ms": 42.355,
+        "p95_ms": 677.006,
+        "min_ms": 15.266,
+        "max_ms": 990.192
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    },
+    {
+      "ef_search": 160,
+      "index_recall@10": 0.9915,
+      "index_recall@10_plain": 0.9889,
+      "index_recall@10_filtered": 1.0,
+      "retrieval": {
+        "questions": 60,
+        "recall@1": 0.4667,
+        "recall@3": 0.6333,
+        "recall@5": 0.7833,
+        "recall@10": 0.8833,
+        "mrr": 0.5926
+      },
+      "latency": {
+        "samples": 213,
+        "mean_ms": 62.488,
+        "std_ms": 119.91,
+        "p50_ms": 31.868,
+        "p95_ms": 180.75,
+        "min_ms": 10.672,
+        "max_ms": 979.034
+      },
+      "latency_plain": {
+        "samples": 162,
+        "mean_ms": 37.638,
+        "std_ms": 20.016,
+        "p50_ms": 31.854,
+        "p95_ms": 78.123,
+        "min_ms": 10.672,
+        "max_ms": 131.577
+      },
+      "latency_filtered": {
+        "samples": 51,
+        "mean_ms": 141.424,
+        "std_ms": 226.535,
+        "p50_ms": 48.021,
+        "p95_ms": 664.911,
+        "min_ms": 14.191,
+        "max_ms": 979.034
+      },
+      "filtered_with_fewer_than_k_results": [],
+      "errors": {}
+    }
+  ],
+  "label": "scale-64mb-ef-sweep"
+}

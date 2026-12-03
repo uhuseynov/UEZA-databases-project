@@ -1,0 +1,9 @@
+# Used by run.py --buffer-pool: the server settings of docker-compose.yml plus the InnoDB buffer
+# pool size (MariaDB's default is 128 MB). `docker compose up -d db` without this file starts
+# MariaDB as docker-compose.yml defines it again; the data stays in its volume.
+services:
+  db:
+    command:
+      - "--mhnsw-max-cache-size=64M"
+      - "--mhnsw-ef-search=40"
+      - "--innodb-buffer-pool-size=${UEZA_BUFFER_POOL:-1024M}"

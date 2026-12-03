@@ -8,7 +8,10 @@ Writes two SVG files, so the charts always show the numbers of the committed rep
 - docs/images/m-sweep.svg: what a larger M buys (index recall, the right article in the top 10)
   and what it costs (build time), from the two M sweeps of 30 October 2026;
 - docs/images/mariadb-vs-faiss.svg: time per question end to end, MariaDB's one statement
-  against FAISS plus MariaDB, without and with a filter, from the FAISS run of 6 November 2026.
+  against FAISS plus MariaDB, without and with a filter, from the FAISS run of 6 November 2026;
+- docs/images/scale.svg: search time on the 262 articles and on the scaled corpus of 2,615,
+  with the default and with larger index cache and buffer pool, from the runs of 2 and 3
+  December 2026 (docs/database/Scale.md).
 
 The SVGs carry their own light and dark colours (prefers-color-scheme), so they read on GitHub
 in both themes.
@@ -30,6 +33,19 @@ IMAGES = ROOT / "docs" / "images"
 M_SWEEPS = ("20261030-201017_m-sweep.json", "20261030-203723_m-sweep.json")
 FAISS_RUN = "20261106-172053_faiss.json"
 EF = 40  # the shipped mhnsw_ef_search
+# (report, index cache MB, buffer pool MB). The reports before 3 December do not record the
+# buffer pool; it was MariaDB's default of 128 MB, which docker-compose.yml does not change.
+SCALE_RUNS = (
+    ("20261202-170225_final-2.json", 64, 128),
+    ("20261203-034324_scale-64mb.json", 64, 128),
+    ("20261203-034815_scale-512mb.json", 512, 128),
+    ("20261203-105549_scale-512mb-pool1024mb.json", 512, 1024),
+)
+SCALE_EXACT_RUNS = (
+    ("20261202-171555_exact-2.json", 128),
+    ("20261203-034239_scale-exact.json", 128),
+    ("20261203-105520_scale-exact-pool1024mb.json", 1024),
+)
 SHIPPED_M = 16
 
 STYLE = """
@@ -98,6 +114,30 @@ def faiss_points(name: str = FAISS_RUN) -> dict[str, dict[str, dict]]:
             "questions": rows[mariadb]["questions"],
         }
     return result
+
+
+def scale_points() -> dict[str, list[dict]]:
+    """Mean time per question (MariaDB statement only), by corpus size, index cache and
+    buffer pool: with the index and no filter, with a filter, and the exact search."""
+
+    def row(name: str, cache_mb: int | None, pool_mb: int) -> dict:
+        report = load(name)
+        recorded = report["environment"].get("innodb_buffer_pool_size")
+        if recorded is not None and recorded != pool_mb * 1024 * 1024:
+            raise ValueError(f"{name} was measured with another buffer pool: {recorded}")
+        latency = report["metrics"]["latency"]
+        return {
+            "articles": report["environment"]["articles"],
+            "cache_mb": cache_mb,
+            "pool_mb": pool_mb,
+            "plain_ms": latency["plain"]["mean_ms"],
+            "filtered_ms": latency["filtered"]["mean_ms"],
+        }
+
+    return {
+        "index": [row(name, cache, pool) for name, cache, pool in SCALE_RUNS],
+        "exact": [row(name, None, pool) for name, pool in SCALE_EXACT_RUNS],
+    }
 
 
 def one_decimal(value: float) -> str:
@@ -345,11 +385,100 @@ def faiss_svg(points: dict[str, dict[str, dict]]) -> str:
     return svg(width, height, "MariaDB against FAISS plus MariaDB", body)
 
 
+def _size(mb: int) -> str:
+    return f"{mb // 1024} GB" if mb >= 1024 else f"{mb} MB"
+
+
+def scale_svg(points: dict[str, list[dict]]) -> str:
+    width = 880
+    left, right = 352, 760
+    body = [
+        text(
+            24,
+            32,
+            "2,615 articles instead of 262: the index search stays near 7 ms once the graph and the table fit in memory",
+            "t1",
+            15,
+            weight="600",
+        ),
+    ]
+
+    def label(row: dict) -> str:
+        parts = [f"{row['articles']:,} articles"]
+        if row["cache_mb"] is not None:
+            parts.append(f"{_size(row['cache_mb'])} index cache")
+        parts.append(f"{_size(row['pool_mb'])} buffer pool")
+        return ", ".join(parts)
+
+    def style(row: dict) -> str:
+        if row["articles"] < 1000:
+            return "neutral"
+        tuned = row["pool_mb"] > 128 or (row["cache_mb"] or 0) > 64
+        return "s1" if tuned else "s2"
+
+    panels = (
+        ("With the vector index, no filter (54 questions)", points["index"], "plain_ms", 25, 5),
+        (
+            "With a filter: MariaDB reads the matching chunks (17)",
+            points["index"],
+            "filtered_ms",
+            150,
+            25,
+        ),
+        ("Exact search over every chunk, no filter (54)", points["exact"], "plain_ms", 600, 100),
+    )
+    y = 60
+    for title, rows, key, xmax, step in panels:
+        body.append(text(24, y, title, "t1", 13, weight="600"))
+        top = y + 12
+        bottom = top + len(rows) * 30
+        for tick in range(0, xmax + 1, step):
+            x = left + tick / xmax * (right - left)
+            body.append(line(x, top - 4, x, bottom, "axis" if tick == 0 else "grid"))
+            body.append(
+                text(
+                    x, bottom + 14, f"{tick} ms" if tick == xmax else tick, size=11, anchor="middle"
+                )
+            )
+        for i, row in enumerate(rows):
+            ry = top + i * 30 + 4
+            w = min(row[key], xmax) / xmax * (right - left)
+            body.append(text(left - 10, ry + 15, label(row), "t1", 12, "end"))
+            body.append(bar(left, ry, w, 22, style(row), horizontal=True))
+            body.append(
+                text(left + w + 8, ry + 16, f"{one_decimal(row[key])} ms", "t1", 12, weight="600")
+            )
+        y = bottom + 46
+    height = bottom + 70
+    body.append(
+        text(
+            24,
+            height - 28,
+            "Mean time of the MariaDB statement from Python. 262 articles: 6,144 chunks, 2 December; "
+            "2,615 articles: 43,207 chunks, 3 December.",
+            "t2",
+            10.5,
+        )
+    )
+    body.append(
+        text(
+            24,
+            height - 12,
+            "The graph table is 84.6 MB and the chunk table 222.7 MB at 2,615 articles. "
+            "Raw reports: docs/database/Scale.md",
+            "t2",
+            10.5,
+        )
+    )
+    return svg(width, height + 16, "Search time on 262 and 2,615 articles", body)
+
+
 def main() -> None:
     IMAGES.mkdir(parents=True, exist_ok=True)
     outputs = {
         IMAGES / "m-sweep.svg": m_sweep_svg(m_sweep_points()),
         IMAGES / "mariadb-vs-faiss.svg": faiss_svg(faiss_points()),
+        IMAGES / "scale.svg": scale_svg(scale_points()),
     }
     for path, content in outputs.items():
         path.write_text(content, encoding="utf-8")

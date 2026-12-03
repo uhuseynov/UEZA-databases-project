@@ -10,9 +10,9 @@ Every run of `python -m src.evaluation` (and `make eval` and its variants) and e
 - the **Markdown** file holds the tables of the same run;
 - the **label** is what the person running it passed as `--label` (or the kind of run: `faiss`, `sync`, `answers`, `explain`).
 
-`explain` runs have no JSON file, so there are 102 files for 50 runs and 2 query-plan reports. The undated `explain.md` is an earlier, shorter query-plan report from before the file names carried a timestamp; the dated one is the report the documentation cites.
+`explain` runs have no JSON file. Neither do the `compare-` reports, which [scripts/compare_runs.py](../../scripts/compare_runs.py) writes from other runs and which are named after the run they compare with. So there are 131 files: 63 runs, 2 query-plan reports and 3 comparisons. The undated `explain.md` is an earlier, shorter query-plan report from before the file names carried a timestamp; the dated one is the report the documentation cites.
 
-Each report records its environment (MariaDB version, number of articles and chunks, embedding model, and from 30 October also the index's `M` and `mhnsw_max_cache_size`), so runs can be told apart. A `kind` field in the JSON says what produced it: `evaluation` (22 runs), `ef_search_sweep` (21), `m_sweep` (2), `faiss_baseline` (2), `sync` (2), `answers` (1).
+Each report records its environment, so runs can be told apart: the MariaDB version, the number of articles and chunks, and the embedding model. From 30 October the reports also record the index's `M` and `mhnsw_max_cache_size`, and from 3 December `innodb_buffer_pool_size`. A `kind` field in the JSON says what produced it: `evaluation` (30 runs), `ef_search_sweep` (24), `m_sweep` (2), `faiss_baseline` (4), `sync` (2), `answers` (1).
 
 ## Which runs support which statement
 
@@ -63,6 +63,21 @@ The plain-search means are read from the reports' latency tables. The assignment
 | `20261106-161313_faiss` | the first FAISS run, right after the integration tests rebuilt the index (no restart); the dated `…172053_faiss` is the one reported | [FAISS Baseline](../../docs/database/FAISS-Baseline.md) |
 | `20261106-1620…` to `20261106-1626…`, labelled `partial-<0\|10\|25\|50\|100>pct-<64mb\|16mb>` | replacing 0, 10, 25, 50 and 100% of the chunks, at 64 MB and 16 MB cache | [Index State, replacing part of the chunks](../../docs/database/Index-State.md#replacing-part-of-the-chunks) |
 
+### Repeated runs of 2 December
+
+On the same 6,144 chunks as the reported results ([Repeating the measurement](../../docs/evaluation/Results.md#repeating-the-measurement)).
+
+| Runs | What |
+| --- | --- |
+| [`20261202-170225_final-2`](./20261202-170225_final-2.md) | the final run again, after `make reindex` and a restart |
+| [`20261202-170341_restored`](./20261202-170341_restored.md) | the same after `make restore` (the snapshot) and a restart |
+| [`20261202-171555_exact-2`](./20261202-171555_exact-2.md) | the exact search, the reference for both |
+| [`20261202-171555_compare-builds`](./20261202-171555_compare-builds.md), [`20261030-195546_compare-final`](./20261030-195546_compare-final.md) | index recall per group of questions, the 2 December runs against `exact-2` and the 30 October run against `exact-binary` |
+
+### Scale, 3 December
+
+On `ueza_scaled`: 2,615 articles and 43,207 chunks ([Scale](../../docs/database/Scale.md), the table of raw reports there says which run used which index cache and buffer pool). The labels start with `scale-`; the two `faiss` runs of that day are on the same database, the first with the 64 MB cache, the second with 512 MB and a 1 GB buffer pool.
+
 ## Reproducing a run
 
-Each report records the settings it was taken with and, when git was available, the commit. To repeat one, load the corpus (`make ingest`), restart the database so the index is in the state a running service is in, and run the command that produced it, for example `make eval` or `uv run python -m src.evaluation ef-sweep`; the options are listed in [Evaluation](../../docs/evaluation/Home.md). The scripts behind the `replaced-`, `rebuilt-`, `stats-` and `partial-` runs are in [experiments/index_cache](../../experiments/index_cache/README.md); the other runs come straight from the commands in [Evaluation](../../docs/evaluation/Home.md).
+Each report records the settings it was taken with and, when git was available, the commit. To repeat one, load the corpus (`make ingest`), restart the database so the index is in the state a running service is in, and run the command that produced it, for example `make eval` or `uv run python -m src.evaluation ef-sweep`; the options are listed in [Evaluation](../../docs/evaluation/Home.md). The scripts behind the `replaced-`, `rebuilt-`, `stats-` and `partial-` runs are in [experiments/index_cache](../../experiments/index_cache/README.md), those behind the `scale-` runs in [experiments/scale](../../experiments/scale/README.md); the other runs come straight from the commands in [Evaluation](../../docs/evaluation/Home.md).

@@ -4,6 +4,7 @@ from datetime import datetime
 
 import pytest
 
+from src.rag import retriever
 from src.rag.models import SearchFilters
 from src.rag.retriever import (
     MAX_K,
@@ -235,3 +236,30 @@ def test_chunk_ids_query_without_filters_selects_every_chunk():
     assert build_chunk_ids_query(SearchFilters()).sql == (
         "SELECT c.id FROM article_chunks c\nJOIN articles a ON a.id = c.article_id"
     )
+
+
+def test_describe_search_is_the_statement_with_the_vector_shortened():
+    statement = retriever.describe_search(5, None, 768)
+    sent = retriever.build_search_query([0.25] * 768, 5)
+
+    assert statement.sql == sent.sql.replace(
+        retriever.vector_to_hex_literal([0.25] * 768), retriever.VECTOR_PLACEHOLDER
+    )
+    assert "X'…'" in statement.sql
+    assert statement.parameters == {"k": 5}
+    assert statement.uses_vector_index is True
+    assert statement.vector_bytes == 3072
+
+
+def test_describe_search_with_filters_keeps_their_values_as_parameters():
+    filters = SearchFilters(linked_from="Large language model", edited_since=datetime(2026, 1, 1))
+
+    statement = retriever.describe_search(3, filters, 768)
+
+    assert statement.uses_vector_index is False
+    assert ":linked_from" in statement.sql and "Large language model" not in statement.sql
+    assert statement.parameters == {
+        "k": 3,
+        "edited_since": "2026-01-01 00:00:00",
+        "linked_from": "Large language model",
+    }
