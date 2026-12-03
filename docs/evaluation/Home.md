@@ -111,7 +111,7 @@ uv run python -m src.evaluation run --label chunks-256 --runs 5
 uv run python -m src.evaluation run --label ef-80 --ef-search 80
 ```
 
-Every report stores the MariaDB version, the number of articles and chunks, the embedding model, the vector index's `M` and distance, `mhnsw_ef_search`, `mhnsw_max_cache_size`, the git commit and the machine, so results from different runs and machines can be told apart. The state of the index matters as much as these settings ([Vector Index State](../database/Index-State.md)): measure after a restart, and after `make reindex` when articles were replaced.
+Every report stores the MariaDB version, the number of articles and chunks, the embedding model, the vector index's `M` and distance, `mhnsw_ef_search`, `mhnsw_max_cache_size`, `innodb_buffer_pool_size` (from 3 December), the git commit and the machine, so results from different runs and machines can be told apart. The state of the index matters as much as these settings ([Vector Index State](../database/Index-State.md)): measure after a restart, and after `make reindex` when articles were replaced.
 
 ## Known limits
 

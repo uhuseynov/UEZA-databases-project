@@ -188,8 +188,13 @@ class IngestionPipeline:
         config: str = "A",
         snapshot: bool = True,
         limit: int | None = None,
+        skip_stored: bool = False,
     ) -> tuple[int, int]:
-        """Ingest articles and report any failures."""
+        """Ingest articles and report any failures.
+
+        ``skip_stored`` leaves out the articles whose page id is already in the database,
+        so an interrupted run over a long list continues where it stopped.
+        """
 
         rows = read_articles(csv_path)
 
@@ -198,6 +203,12 @@ class IngestionPipeline:
                 raise ValueError("Limit must be positive")
 
             rows = rows[:limit]
+
+        if skip_stored:
+            stored = await self.repository.revision_ids()
+            before = len(rows)
+            rows = [row for row in rows if int(row["pageid"]) not in stored]
+            logger.info("Skipping %d articles already stored", before - len(rows))
 
         total_articles = len(rows)
         total_chunks = 0

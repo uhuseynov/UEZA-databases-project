@@ -11,7 +11,8 @@ Everything that is neither the application nor a test: helper scripts, the scrip
 | `scripts/entrypoint.sh` | the Docker image (`ENTRYPOINT`) | waits until MariaDB accepts connections (up to 60 s), hands `/app/.cache` to the application user if an older root-run container left it root-owned, drops root, and starts the container's command (`uvicorn`) as `ueza` ([Docker and Compose](./Docker.md#container-user)). It does not touch the schema ([Schema Management](../database/Schema.md)). |
 | `scripts/setup-hooks.sh` | `make hooks`, `make setup` | sets `core.hooksPath` to `.githooks` and makes the hooks executable |
 | `scripts/check_docs.py` | `make docs-check`, CI | checks the documentation against the repository: links and anchors, paths, `make` targets, setting names ([Continuous Integration](./Continuous-Integration.md#documentation-check)) |
-| `scripts/plot_results.py` | `make charts` | draws the README charts (`docs/images/m-sweep.svg`, `docs/images/mariadb-vs-faiss.svg`) from the committed reports in `eval/results`; standard library only. A unit test fails when a committed chart no longer matches its report. |
+| `scripts/plot_results.py` | `make charts` | draws the README charts (`docs/images/m-sweep.svg`, `docs/images/mariadb-vs-faiss.svg`, `docs/images/scale.svg`) from the committed reports in `eval/results`; standard library only. A unit test fails when a committed chart no longer matches its report. |
+| `scripts/compare_runs.py` | by hand | compares evaluation runs question by question with a reference run, usually an exact search: index recall per group of questions (answerable, unanswerable, plain, filtered), Recall@10, MRR and run-to-run latency, and the questions whose top 10 differ, with the closest distance in both runs ([Repeating the measurement](../evaluation/Results.md#repeating-the-measurement)). The runs must be on the same rows. |
 | `examples/vector_search.sql` | `make example` | the technique in one SQL file, on ten hand-made 4-dimensional vectors: nearest-neighbour search, the binary query vector, a filter and a join in the same statement, the exact search and a rolled-back transaction. `tests/integration/test_example_sql.py` checks every result it promises. |
 | `.githooks/commit-msg` | Git | validates the Conventional Commit subject ([Git Hooks](./Git-Hooks.md)) |
 | `.githooks/pre-push` | Git | runs the unit tests before a push |
@@ -67,14 +68,15 @@ The selection itself (roots, minimum length 3000, cap of 50 per root and 25 for 
 
 ## Experiments (`experiments/`)
 
-Scripts behind the measurements in [Vector Search](../database/Vector-Search.md) and [Vector Index State](../database/Index-State.md). They are run by hand and are not part of the tests or CI.
+Scripts behind the measurements in [Vector Search](../database/Vector-Search.md), [Vector Index State](../database/Index-State.md) and [Scale](../database/Scale.md). They are run by hand and are not part of the tests or CI.
 
 | Directory | What it measures | Needs |
 | --- | --- | --- |
 | [`experiments/vector_filters/`](../../experiments/vector_filters/README.md) | how the vector index behaves with SQL filters and index parameters, on generated vectors | Podman or Docker; starts its own throwaway MariaDB container (password `test`), never the project's stack |
 | [`experiments/index_cache/`](../../experiments/index_cache/README.md) | the index cache, deleted vectors and the graph statistics, on the real data | the Compose database up with all articles loaded; they restart the `db` container and run SQL as root inside it, so do not use the database meanwhile |
+| [`experiments/scale/`](../../experiments/scale/README.md) | the 262 articles plus the 2,353 pages they link to most, in a second database `ueza_scaled`: retrieval, the index, the cache and the buffer pool at 43,207 chunks | the Compose database, the snapshot file and Wikipedia; hours for the ingest; it restarts the `db` container, so do not use the database meanwhile |
 
-Their output goes to [eval/results](../../eval/results/README.md) (`index_cache`) or `experiments/vector_filters/results/` (the generated-vector runs).
+Their output goes to [eval/results](../../eval/results/README.md) (`index_cache`, `scale`) or `experiments/vector_filters/results/` (the generated-vector runs).
 
 ## Evaluation output
 

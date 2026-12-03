@@ -3,14 +3,20 @@
 import argparse
 import asyncio
 import logging
+from pathlib import Path
 
 from src.config import settings
 from src.containers import Container
+from src.ingestion import snapshot
 from src.ingestion.consistency import check_database
 from src.ingestion.pipeline import IngestionPipeline
 from src.ingestion.sync import DEFAULT_REBUILD_SHARE, sync_articles, write_sync_report
 
 logger = logging.getLogger(__name__)
+
+# The vector index as schema.sql defines it.
+SCHEMA_M = 16
+SCHEMA_DISTANCE = "cosine"
 
 
 async def run(args: argparse.Namespace) -> None:
@@ -22,9 +28,59 @@ async def run(args: argparse.Namespace) -> None:
     try:
         if args.action == "reindex":
             repository = container.article_repository()
-            seconds = await repository.rebuild_vector_index(args.m)
+            try:
+                seconds = await repository.rebuild_vector_index(args.m)
+                done = "rebuilt"
+            except ValueError as exc:
+                if "no vector index" not in str(exc):
+                    raise
+                # A table loaded without the index (experiments/scale): add it as schema.sql
+                # defines it, M=16 and cosine, unless --m says otherwise.
+                seconds = await repository.add_vector_index(
+                    m=args.m or SCHEMA_M, distance=SCHEMA_DISTANCE
+                )
+                done = "added"
             _, m, distance = await repository.vector_index()
-            print(f"\nVector index rebuilt in {seconds:.1f} s (M={m}, DISTANCE={distance}).")
+            print(f"\nVector index {done} in {seconds:.1f} s (M={m}, DISTANCE={distance}).")
+            return
+
+        if args.action == "export":
+            repository = container.article_repository()
+            header = await snapshot.export_snapshot(
+                database,
+                repository,
+                args.out,
+                model=settings.embedding_model_name,
+                dimension=settings.embedding_dimension,
+            )
+            print(
+                f"\nWrote {args.out} ({args.out.stat().st_size / 1e6:.1f} MB): {header['counts']}"
+            )
+            print(f"Checksum in {args.out.name}.sha256")
+            return
+
+        if args.action == "restore":
+            repository = container.article_repository()
+            path = args.file
+            if not path.exists():
+                print(f"{path} not found: downloading {args.url}")
+                digest = snapshot.download(args.url, path)
+                print(f"Downloaded {path} ({path.stat().st_size / 1e6:.1f} MB), sha256 {digest}")
+            counts = await snapshot.database_counts(database)
+            if any(counts.values()) and not args.yes:
+                print(
+                    f"\nThe database is not empty: {counts}.\nrestore deletes every article, "
+                    "category, link and chunk and loads the snapshot instead. Run it again "
+                    "with --yes to do that."
+                )
+                raise SystemExit(2)
+            result = await snapshot.restore_snapshot(
+                database, repository, path, dimension=settings.embedding_dimension
+            )
+            print(
+                f"\nRestored {result.counts} in {result.seconds:.1f} s "
+                f"(vector index built in {result.index_seconds:.1f} s)."
+            )
             return
 
         if args.action == "check":
@@ -92,6 +148,7 @@ async def run(args: argparse.Namespace) -> None:
                 config=args.config,
                 snapshot=not args.latest,
                 limit=args.limit,
+                skip_stored=args.skip_stored,
             )
 
             print(f"\nIngestion completed successfully.\nArticles: {articles}\nChunks: {chunks}")
@@ -115,7 +172,7 @@ def main() -> None:
 
     parser.add_argument(
         "action",
-        choices=["ingest", "check", "reindex", "sync"],
+        choices=["ingest", "check", "reindex", "sync", "export", "restore"],
         help="Operation to perform",
     )
 
@@ -165,6 +222,39 @@ def main() -> None:
         type=_index_m,
         default=None,
         help="reindex only: build the vector index with this M (3 to 200) instead of the current one",
+    )
+
+    parser.add_argument(
+        "--skip-stored",
+        action="store_true",
+        help="ingest only: skip articles whose page id is already stored (resume a long run)",
+    )
+
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=snapshot.DEFAULT_PATH,
+        help=f"export only: the snapshot file to write (default {snapshot.DEFAULT_PATH})",
+    )
+
+    parser.add_argument(
+        "--file",
+        type=Path,
+        default=snapshot.DEFAULT_PATH,
+        help=f"restore only: the snapshot to load; downloaded first if missing "
+        f"(default {snapshot.DEFAULT_PATH})",
+    )
+
+    parser.add_argument(
+        "--url",
+        default=snapshot.DEFAULT_URL,
+        help="restore only: where to download the snapshot from (default: the latest release)",
+    )
+
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="restore only: replace the data already in the database",
     )
 
     args = parser.parse_args()

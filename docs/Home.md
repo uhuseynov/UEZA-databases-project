@@ -24,6 +24,7 @@ Technical documentation for UEZA: Wikipedia question answering with native vecto
 - [Vector Index State](./database/Index-State.md)
 - [Choosing M](./database/Choosing-M.md)
 - [FAISS Baseline](./database/FAISS-Baseline.md)
+- [Scale](./database/Scale.md): the same questions on ten times the articles
 - [Findings](./database/Findings.md): what we learned, why MariaDB, where it loses
 - [Podman on Windows](./database/podman.md)
 

@@ -100,3 +100,28 @@ async def test_first_load_does_not_rebuild_the_index(tmp_path) -> None:
     await pipeline.ingest_all(csv_path=str(csv_path))
 
     assert repository.rebuilt == 0
+
+
+async def test_skip_stored_resumes_a_run(tmp_path) -> None:
+    csv_path = tmp_path / "articles.csv"
+    csv_path.write_text(CSV.replace("Broken article", "Second article"), encoding="utf-8")
+    repository = FakeRepository()
+
+    async def revision_ids() -> dict[int, int]:
+        return {1: 111}  # "Good article" is stored already
+
+    repository.revision_ids = revision_ids
+    pipeline = make_pipeline(repository, failing=set())
+    seen: list[str] = []
+    ingest_one = pipeline.ingest_one
+
+    async def recording(row, config="A", snapshot=True):
+        seen.append(row["title"])
+        return await ingest_one(row, config, snapshot)
+
+    pipeline.ingest_one = recording
+
+    articles, chunks = await pipeline.ingest_all(csv_path=str(csv_path), skip_stored=True)
+
+    assert seen == ["Second article"]
+    assert (articles, chunks) == (1, 3)

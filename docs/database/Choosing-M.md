@@ -58,7 +58,7 @@ What we would do again, in order:
 
 ## Limits
 
-- One corpus of 6,144 chunks of 768 dimensions, one machine, MariaDB 12.3.3, sequential searches. A larger corpus can need a larger `M`; the build times will grow with it.
+- One corpus of 6,144 chunks of 768 dimensions, one machine, MariaDB 12.3.3, sequential searches. A larger corpus can need a larger `M`; the build times will grow with it. On 43,207 chunks, `M=16` still returned 98% of the exact top 10 at `mhnsw_ef_search` 40, and the build took 49.9 s ([Scale](./Scale.md)).
 - The table is measured right after each build. The state after a restart, with the statistics refreshed, was measured for `M=16` only (0.954 at `mhnsw_ef_search` 40).
 - `M` 6, 48 and 64 come from the first sweep, which sent the query vector as text. That adds a few milliseconds to a search; text and binary returned the same chunks for all 71 questions.
 - 43 answerable questions without a filter: one question is 2.3 points of Recall@10.

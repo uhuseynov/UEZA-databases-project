@@ -45,3 +45,6 @@ mariadb_data/
 
 # Output of data/build_article_list.py (a candidate list, never the research snapshot)
 data/articles.generated.csv
+
+# Database snapshots for releases (python -m src.ingestion export)
+snapshot/

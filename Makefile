@@ -303,6 +303,16 @@ wait-db: ## Waits until MariaDB is healthy
 	$(call wait_for_healthy,db)
 
 
+.PHONY: restore
+restore: db-up ## Loads the measured database from the release snapshot, in about a minute (replaces the data)
+	@$(UV) run python -m src.ingestion restore --yes $(ARGS)
+
+
+.PHONY: snapshot-export
+snapshot-export: db-up ## Writes the database to snapshot/ueza-snapshot.jsonl.gz and .sha256, for a release
+	@$(UV) run python -m src.ingestion export $(ARGS)
+
+
 .PHONY: db-shell
 db-shell: ## Opens a MariaDB shell
 	@$(DC) exec db mariadb \

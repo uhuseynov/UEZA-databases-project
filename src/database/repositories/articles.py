@@ -40,6 +40,11 @@ def vector_index_definition(create_table: str) -> tuple[str, int | None, str | N
     return match["name"], m_value, distance_value
 
 
+def _check_m(m: int | None) -> None:
+    if m is not None and (isinstance(m, bool) or not isinstance(m, int) or not 3 <= m <= 200):
+        raise ValueError(f"M must be an integer from 3 to 200, got {m!r}")
+
+
 def vector_column_dimension(create_table: str) -> int:
     """Dimension of the ``embedding`` column in a SHOW CREATE TABLE statement."""
 
@@ -304,21 +309,49 @@ class ArticleRepository:
         docs/database/Index-State.md). Returns the seconds it took.
         """
 
-        if m is not None and (isinstance(m, bool) or not isinstance(m, int) or not 3 <= m <= 200):
-            raise ValueError(f"M must be an integer from 3 to 200, got {m!r}")
+        _check_m(m)
+        start = time.perf_counter()
+        definition = await self.drop_vector_index()
+        if definition is None:
+            raise ValueError("article_chunks has no vector index on embedding")
+        name, current_m, distance = definition
+        await self.add_vector_index(
+            m=m if m is not None else current_m, distance=distance, name=name
+        )
+        return time.perf_counter() - start
+
+    async def drop_vector_index(self) -> tuple[str, int | None, str | None] | None:
+        """Drop the vector index; returns its name, M and distance, or None if there is none."""
 
         async with self.database.get_session() as session:
             row = (await session.execute(text("SHOW CREATE TABLE article_chunks"))).one()
-            name, current_m, distance = vector_index_definition(row[1])
+            try:
+                definition = vector_index_definition(row[1])
+            except ValueError:
+                return None
+            await session.execute(text(f"ALTER TABLE article_chunks DROP INDEX `{definition[0]}`"))
+        return definition
 
-            options = ""
-            if m is not None or current_m is not None:
-                options += f" M={m if m is not None else current_m}"
-            if distance is not None:
-                options += f" DISTANCE={distance}"
+    async def add_vector_index(
+        self, m: int | None = None, distance: str | None = None, name: str = "embedding"
+    ) -> float:
+        """Add the vector index, refresh the statistics and those of the graph table.
 
-            start = time.perf_counter()
-            await session.execute(text(f"ALTER TABLE article_chunks DROP INDEX `{name}`"))
+        ``None`` keeps MariaDB's default for M (``mhnsw_default_m``) or the distance
+        (``mhnsw_default_distance``). Returns the seconds it took.
+        """
+
+        _check_m(m)
+        if distance not in (None, "cosine", "euclidean"):
+            raise ValueError(f"distance must be cosine or euclidean, got {distance!r}")
+        if not re.fullmatch(r"\w+", name):
+            raise ValueError(f"not an index name: {name!r}")
+
+        options = (f" M={m}" if m is not None else "") + (
+            f" DISTANCE={distance}" if distance is not None else ""
+        )
+        start = time.perf_counter()
+        async with self.database.get_session() as session:
             await session.execute(
                 text(f"ALTER TABLE article_chunks ADD VECTOR INDEX `{name}` (embedding){options}")
             )

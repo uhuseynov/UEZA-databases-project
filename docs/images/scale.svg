@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="604" viewBox="0 0 880 604" role="img" aria-label="Search time on 262 and 2,615 articles">
+<title>Search time on 262 and 2,615 articles</title>
+<style>
+  .surface { fill: #fcfcfb; }
+  .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; }
+  .grid { stroke: #e4e3df; } .axis { stroke: #9b9a94; }
+  .s1 { fill: #2a78d6; } .s2 { fill: #eb6834; }
+  .l1 { stroke: #2a78d6; fill: none; } .l2 { stroke: #eb6834; fill: none; }
+  .neutral { fill: #c4c2bb; } .band { fill: #2a78d6; opacity: 0.08; }
+  .ring { stroke: #fcfcfb; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #1a1a19; }
+    .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; }
+    .grid { stroke: #34332f; } .axis { stroke: #6f6e68; }
+    .s1 { fill: #3987e5; } .s2 { fill: #d95926; }
+    .l1 { stroke: #3987e5; } .l2 { stroke: #d95926; }
+    .neutral { fill: #5b5a55; } .band { fill: #3987e5; opacity: 0.14; }
+    .ring { stroke: #1a1a19; }
+  }
+  text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+</style>
+<rect width="880" height="604" rx="8" class="surface"/>
+<text x="24.0" y="32.0" class="t1" font-size="15" text-anchor="start" font-weight="600">2,615 articles instead of 262: the index search stays near 7 ms once the graph and the table fit in memory</text>
+<text x="24.0" y="60.0" class="t1" font-size="13" text-anchor="start" font-weight="600">With the vector index, no filter (54 questions)</text>
+<line x1="352.0" y1="68.0" x2="352.0" y2="192.0" class="axis" stroke-width="1"/>
+<text x="352.0" y="206.0" class="t2" font-size="11" text-anchor="middle">0</text>
+<line x1="433.6" y1="68.0" x2="433.6" y2="192.0" class="grid" stroke-width="1"/>
+<text x="433.6" y="206.0" class="t2" font-size="11" text-anchor="middle">5</text>
+<line x1="515.2" y1="68.0" x2="515.2" y2="192.0" class="grid" stroke-width="1"/>
+<text x="515.2" y="206.0" class="t2" font-size="11" text-anchor="middle">10</text>
+<line x1="596.8" y1="68.0" x2="596.8" y2="192.0" class="grid" stroke-width="1"/>
+<text x="596.8" y="206.0" class="t2" font-size="11" text-anchor="middle">15</text>
+<line x1="678.4" y1="68.0" x2="678.4" y2="192.0" class="grid" stroke-width="1"/>
+<text x="678.4" y="206.0" class="t2" font-size="11" text-anchor="middle">20</text>
+<line x1="760.0" y1="68.0" x2="760.0" y2="192.0" class="grid" stroke-width="1"/>
+<text x="760.0" y="206.0" class="t2" font-size="11" text-anchor="middle">25 ms</text>
+<text x="342.0" y="91.0" class="t1" font-size="12" text-anchor="end">262 articles, 64 MB index cache, 128 MB buffer pool</text>
+<path d="M352.0,76.0 H462.0 Q466.0,76.0 466.0,80.0 V94.0 Q466.0,98.0 462.0,98.0 H352.0 Z" class="neutral"/>
+<text x="474.0" y="92.0" class="t1" font-size="12" text-anchor="start" font-weight="600">7.0 ms</text>
+<text x="342.0" y="121.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 64 MB index cache, 128 MB buffer pool</text>
+<path d="M352.0,106.0 H721.8 Q725.8,106.0 725.8,110.0 V124.0 Q725.8,128.0 721.8,128.0 H352.0 Z" class="s2"/>
+<text x="733.8" y="122.0" class="t1" font-size="12" text-anchor="start" font-weight="600">22.9 ms</text>
+<text x="342.0" y="151.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 512 MB index cache, 128 MB buffer pool</text>
+<path d="M352.0,136.0 H522.8 Q526.8,136.0 526.8,140.0 V154.0 Q526.8,158.0 522.8,158.0 H352.0 Z" class="s1"/>
+<text x="534.8" y="152.0" class="t1" font-size="12" text-anchor="start" font-weight="600">10.7 ms</text>
+<text x="342.0" y="181.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 512 MB index cache, 1 GB buffer pool</text>
+<path d="M352.0,166.0 H471.1 Q475.1,166.0 475.1,170.0 V184.0 Q475.1,188.0 471.1,188.0 H352.0 Z" class="s1"/>
+<text x="483.1" y="182.0" class="t1" font-size="12" text-anchor="start" font-weight="600">7.5 ms</text>
+<text x="24.0" y="238.0" class="t1" font-size="13" text-anchor="start" font-weight="600">With a filter: MariaDB reads the matching chunks (17)</text>
+<line x1="352.0" y1="246.0" x2="352.0" y2="370.0" class="axis" stroke-width="1"/>
+<text x="352.0" y="384.0" class="t2" font-size="11" text-anchor="middle">0</text>
+<line x1="420.0" y1="246.0" x2="420.0" y2="370.0" class="grid" stroke-width="1"/>
+<text x="420.0" y="384.0" class="t2" font-size="11" text-anchor="middle">25</text>
+<line x1="488.0" y1="246.0" x2="488.0" y2="370.0" class="grid" stroke-width="1"/>
+<text x="488.0" y="384.0" class="t2" font-size="11" text-anchor="middle">50</text>
+<line x1="556.0" y1="246.0" x2="556.0" y2="370.0" class="grid" stroke-width="1"/>
+<text x="556.0" y="384.0" class="t2" font-size="11" text-anchor="middle">75</text>
+<line x1="624.0" y1="246.0" x2="624.0" y2="370.0" class="grid" stroke-width="1"/>
+<text x="624.0" y="384.0" class="t2" font-size="11" text-anchor="middle">100</text>
+<line x1="692.0" y1="246.0" x2="692.0" y2="370.0" class="grid" stroke-width="1"/>
+<text x="692.0" y="384.0" class="t2" font-size="11" text-anchor="middle">125</text>
+<line x1="760.0" y1="246.0" x2="760.0" y2="370.0" class="grid" stroke-width="1"/>
+<text x="760.0" y="384.0" class="t2" font-size="11" text-anchor="middle">150 ms</text>
+<text x="342.0" y="269.0" class="t1" font-size="12" text-anchor="end">262 articles, 64 MB index cache, 128 MB buffer pool</text>
+<path d="M352.0,254.0 H373.7 Q377.7,254.0 377.7,258.0 V272.0 Q377.7,276.0 373.7,276.0 H352.0 Z" class="neutral"/>
+<text x="385.7" y="270.0" class="t1" font-size="12" text-anchor="start" font-weight="600">9.5 ms</text>
+<text x="342.0" y="299.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 64 MB index cache, 128 MB buffer pool</text>
+<path d="M352.0,284.0 H750.6 Q754.6,284.0 754.6,288.0 V302.0 Q754.6,306.0 750.6,306.0 H352.0 Z" class="s2"/>
+<text x="762.6" y="300.0" class="t1" font-size="12" text-anchor="start" font-weight="600">148.0 ms</text>
+<text x="342.0" y="329.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 512 MB index cache, 128 MB buffer pool</text>
+<path d="M352.0,314.0 H652.8 Q656.8,314.0 656.8,318.0 V332.0 Q656.8,336.0 652.8,336.0 H352.0 Z" class="s1"/>
+<text x="664.8" y="330.0" class="t1" font-size="12" text-anchor="start" font-weight="600">112.1 ms</text>
+<text x="342.0" y="359.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 512 MB index cache, 1 GB buffer pool</text>
+<path d="M352.0,344.0 H398.4 Q402.4,344.0 402.4,348.0 V362.0 Q402.4,366.0 398.4,366.0 H352.0 Z" class="s1"/>
+<text x="410.4" y="360.0" class="t1" font-size="12" text-anchor="start" font-weight="600">18.5 ms</text>
+<text x="24.0" y="416.0" class="t1" font-size="13" text-anchor="start" font-weight="600">Exact search over every chunk, no filter (54)</text>
+<line x1="352.0" y1="424.0" x2="352.0" y2="518.0" class="axis" stroke-width="1"/>
+<text x="352.0" y="532.0" class="t2" font-size="11" text-anchor="middle">0</text>
+<line x1="420.0" y1="424.0" x2="420.0" y2="518.0" class="grid" stroke-width="1"/>
+<text x="420.0" y="532.0" class="t2" font-size="11" text-anchor="middle">100</text>
+<line x1="488.0" y1="424.0" x2="488.0" y2="518.0" class="grid" stroke-width="1"/>
+<text x="488.0" y="532.0" class="t2" font-size="11" text-anchor="middle">200</text>
+<line x1="556.0" y1="424.0" x2="556.0" y2="518.0" class="grid" stroke-width="1"/>
+<text x="556.0" y="532.0" class="t2" font-size="11" text-anchor="middle">300</text>
+<line x1="624.0" y1="424.0" x2="624.0" y2="518.0" class="grid" stroke-width="1"/>
+<text x="624.0" y="532.0" class="t2" font-size="11" text-anchor="middle">400</text>
+<line x1="692.0" y1="424.0" x2="692.0" y2="518.0" class="grid" stroke-width="1"/>
+<text x="692.0" y="532.0" class="t2" font-size="11" text-anchor="middle">500</text>
+<line x1="760.0" y1="424.0" x2="760.0" y2="518.0" class="grid" stroke-width="1"/>
+<text x="760.0" y="532.0" class="t2" font-size="11" text-anchor="middle">600 ms</text>
+<text x="342.0" y="447.0" class="t1" font-size="12" text-anchor="end">262 articles, 128 MB buffer pool</text>
+<path d="M352.0,432.0 H364.2 Q368.2,432.0 368.2,436.0 V450.0 Q368.2,454.0 364.2,454.0 H352.0 Z" class="neutral"/>
+<text x="376.2" y="448.0" class="t1" font-size="12" text-anchor="start" font-weight="600">23.8 ms</text>
+<text x="342.0" y="477.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 128 MB buffer pool</text>
+<path d="M352.0,462.0 H745.3 Q749.3,462.0 749.3,466.0 V480.0 Q749.3,484.0 745.3,484.0 H352.0 Z" class="s2"/>
+<text x="757.3" y="478.0" class="t1" font-size="12" text-anchor="start" font-weight="600">584.2 ms</text>
+<text x="342.0" y="507.0" class="t1" font-size="12" text-anchor="end">2,615 articles, 1 GB buffer pool</text>
+<path d="M352.0,492.0 H398.7 Q402.7,492.0 402.7,496.0 V510.0 Q402.7,514.0 398.7,514.0 H352.0 Z" class="s1"/>
+<text x="410.7" y="508.0" class="t1" font-size="12" text-anchor="start" font-weight="600">74.6 ms</text>
+<text x="24.0" y="560.0" class="t2" font-size="10.5" text-anchor="start">Mean time of the MariaDB statement from Python. 262 articles: 6,144 chunks, 2 December; 2,615 articles: 43,207 chunks, 3 December.</text>
+<text x="24.0" y="576.0" class="t2" font-size="10.5" text-anchor="start">The graph table is 84.6 MB and the chunk table 222.7 MB at 2,615 articles. Raw reports: docs/database/Scale.md</text>
+</svg>

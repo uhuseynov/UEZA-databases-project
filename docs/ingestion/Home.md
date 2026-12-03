@@ -38,6 +38,31 @@ The settings come from `.env`: `ARTICLES_CSV_PATH`, `CHUNK_CONFIG` (A, B or C) a
 
 Before it loads anything, `ingest` and `sync` check that the table's `VECTOR(n)` column matches `EMBEDDING_DIMENSION` and stop with a clear message otherwise ([Schema Management](../database/Schema.md)). Each article is processed on its own, and a failure is logged and reported at the end without stopping the others. The command then exits with an error that lists the failed articles. `ANALYZE TABLE` runs at the end in either case, because MariaDB can ignore the vector index with stale statistics (see [Vector Search](../database/Vector-Search.md)). If the run replaced articles that were already stored, the vector index is also dropped and added again, so the graph does not keep the deleted chunks (see [Vector Index State](../database/Index-State.md)).
 
+## Snapshot
+
+An ingest of the 262 articles takes about an hour on a laptop CPU, and one article of the snapshot, "Geospatial foundation model" (page id 83579514), has since been deleted from Wikipedia, so a fresh ingest stores 261. The snapshot ([src/ingestion/snapshot.py](../../src/ingestion/snapshot.py)) holds the four tables as they were measured: the same ids, text and vectors.
+
+```bash
+make snapshot-export   # write snapshot/ueza-snapshot.jsonl.gz and its .sha256 from the loaded database
+make restore           # replace the four tables with the snapshot; downloads it from the latest release if the file is missing
+```
+
+Without `make`: `uv run python -m src.ingestion export` and `uv run python -m src.ingestion restore --yes`, with `--out`, `--file` and `--url` for other places. Without `--yes`, `restore` stops if the database is not empty (`make restore` passes it). A download is checked against the `.sha256` file published next to it.
+
+**The format.** A gzip-compressed file of JSON lines. The first line is a header: the format and its version, the row count of each table, the embedding model and dimension, `M` and the distance of the vector index, and the licence. Every other line is one row, `{"table": ..., "row": {...}}`. The vector is written as `HEX(embedding)` and inserted with `UNHEX(...)`, so it goes back bit for bit, with no rounding through a decimal text form. For the 262 articles (1,436 categories, 91,193 links, 6,144 chunks) the file is 24.7 MB.
+
+**The restore**, in this order:
+
+1. Check the header against `EMBEDDING_DIMENSION` and the `VECTOR(n)` column, before anything is changed.
+2. Drop the vector index, so the inserts do not add each vector to the graph one by one.
+3. In one transaction, delete every row (children first) and insert the snapshot's rows with their ids, 500 per statement.
+4. Compare the row counts with the header, and stop with an error if they differ.
+5. `ANALYZE TABLE`, add the vector index with the snapshot's `M` and distance, and refresh the statistics of its graph table ([Vector Index State](../database/Index-State.md)).
+
+Measured on 2 December 2026: the restore took 17.3 s, 4.4 s of it for the vector index. The evaluation after the restore returned the same retrieval numbers as before it (Recall@10 0.950, MRR 0.733); the chunks it returned are compared in [Results](../evaluation/Results.md#repeating-the-measurement).
+
+**The licence.** The article text is from English Wikipedia and is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the snapshot is published under the same licence, as a release asset. The header says so, `articles.url` and `articles.revision_id` identify each page and revision (the authors are in its page history), and the changes are that the text was cleaned, split into chunks and embedded.
+
 ## Live sync
 
 `sync` ([src/ingestion/sync.py](../../src/ingestion/sync.py)) keeps the stored articles up to date without loading all of them again:
