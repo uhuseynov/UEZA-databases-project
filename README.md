@@ -6,7 +6,7 @@ UEZA answers questions about 262 English Wikipedia articles on artificial intell
 
 **Main results** (details in [Results](./docs/evaluation/Results.md)):
 
-- **Retrieval.** The right article is among the 10 closest chunks for 95% of the 60 answerable test questions, and first for 62%, the same as an exact search over every chunk. A search takes 8 ms without a filter and 12 ms with one.
+- **Retrieval.** The right article is among the 10 closest chunks for 97% of the 60 answerable test questions, and first for 63%, the same as an exact search over every chunk. A search takes 8 ms without a filter and 12 ms with one.
 - **What we learned.** Three things about MariaDB's vector search made it up to 25 times faster or more accurate on our data: sending the query vector as binary, taking the nearest chunks before the join, and keeping the index's cache and statistics right ([What we learned](#what-we-learned-about-the-vector-index)). Two of them we reported to MariaDB, as [MDEV-42430](https://jira.mariadb.org/browse/MDEV-42430) and [MDEV-42431](https://jira.mariadb.org/browse/MDEV-42431).
 - **Ten times the articles.** With 43,207 chunks the index still finds 98% of the exact top 10, and a search stays near 7 ms once the index cache holds the graph and the buffer pool holds the table. With the default memory settings it is 3 to 8 times slower ([Scale](./docs/database/Scale.md)).
 - **Next to FAISS.** MariaDB is slower at the raw search and wins once the application needs the text and the filters: a filtered question takes 8.4 ms and gets the exact answer, against 17 ms and 87% ([FAISS Baseline](./docs/database/FAISS-Baseline.md); [where this approach loses](#where-this-approach-loses)).
@@ -93,7 +93,7 @@ uv run python -m src.evaluation faiss           # FAISS on the same vectors, nex
 uv run python -m src.evaluation answers         # every question through the language model
 ```
 
-One article of the snapshot, "Geospatial foundation model", has since been deleted from Wikipedia, so a fresh `make ingest` loads 261 of the 262 articles (6,127 chunks) and reports the missing one as a failure. The results in this README were measured on all 262; a fresh run on the 261 gave the same Recall@10 (0.950) and MRR (0.733). `make restore` loads all 262 as they were measured, with the same ids, text and vectors ([Snapshot](./docs/ingestion/Home.md#snapshot)).
+One article of the snapshot, "Geospatial foundation model", has since been deleted from Wikipedia, so a fresh `make ingest` loads 261 of the 262 articles (6,127 chunks) and reports the missing one as a failure. The results in this README were measured on all 262; a fresh run on the 261 gave the same Recall@10 (0.967) and MRR (0.749) with the exact search. `make restore` loads all 262 as they were measured, with the same ids, text and vectors ([Snapshot](./docs/ingestion/Home.md#snapshot)).
 
 `docker-compose.yml` starts MariaDB with two vector settings, `mhnsw_ef_search=40` and a 64 MB index cache. If your database container was created before they were added, `docker compose up -d --wait db` recreates it with them; the data stays in its volume.
 
@@ -197,6 +197,19 @@ Four tables, created by [schema.sql](./schema.sql): `articles` (the metadata we 
 
 Every column and where it comes from: [Data Model](./docs/database/Data-Model.md).
 
+## Chunk size and embedding model
+
+Chunks have at most 256 tokens and overlap by **up to** 32 (in practice 37% of neighbouring chunks share any text). The model is `BAAI/bge-base-en-v1.5`, 768 dimensions. We compared both choices on the 60 answerable questions with exact search, on the same 261 articles:
+
+| Chunks | Model | Chunk rows | Recall@10 | MRR |
+| --- | --- | --- | --- | --- |
+| **256 / 32** | **bge-base** | **6,127** | **0.967** | **0.749** |
+| 512 / 64 | bge-base | 2,763 | 0.950 | 0.742 |
+| paragraphs, max 512 | bge-base | 17,381 | 0.933 | 0.718 |
+| 256 / 32 | bge-small (384) | 6,127 | 0.933 | 0.746 |
+
+No variant is clearly better: they are one or two questions apart. We keep 256 / 32 with `bge-base`: it scored highest on Recall@10 and MRR (not on Recall@5, 0.883 against 0.900 for B and `bge-small`), and it sends the language model half as much text per chunk as 512 tokens. The details, and when another choice would make sense, are in [Data decisions](./docs/data_decisions.md#what-the-comparison-showed).
+
 ## Documentation
 
 [All documentation](./docs/Home.md) has the full index. The main pages:
@@ -229,7 +242,7 @@ Done:
 
 Not done, as future work:
 
-- chunk sizes (configs B and C) and other embedding models compared on the same questions; each needs a full re-ingest, and another dimension needs a second table
+- `intfloat/e5-base-v2`, and the chunk and model comparison on a larger question set
 - a larger language model, or a less strict prompt, against the refusals of the 3B model
 - concurrent searches
 

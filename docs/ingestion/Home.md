@@ -105,7 +105,7 @@ The rules come from [Data decisions](../data_decisions.md). With `mwparserfromhe
 
 Chunks are counted in tokens of the embedding model's own tokenizer, so a chunk never exceeds what the model reads. Every chunk starts with `Title: <article title>`, and the splitter prefers paragraph, line and sentence boundaries.
 
-| Config | Size | Overlap |
+| Config | Size | Overlap (at most) |
 | --- | --- | --- |
 | A (default) | 256 tokens | 32 |
 | B | 512 tokens | 64 |

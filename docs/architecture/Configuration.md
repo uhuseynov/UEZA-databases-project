@@ -25,7 +25,7 @@ Precedence, highest first: real environment variables, then `.env`, then the def
 | `MEDIAWIKI_REQUESTS_PER_SECOND`, `MEDIAWIKI_MAX_RETRIES`, `MEDIAWIKI_BATCH_SIZE`, `MEDIAWIKI_TIMEOUT`, `MEDIAWIKI_MAXLAG` | `2.0`, `3`, `20`, `10.0`, `5` | [MediaWiki client](../ingestion/mediawiki/Home.md); the rate is one limit for the whole process ([Rate Limiting](../ingestion/mediawiki/Rate-Limiting.md#scope-of-the-limit)) |
 | `MEDIAWIKI_API_CONCURRENCY` | `4` | how many `GET /articles/{title}` requests fetch at once in one process; the rest wait ([Rate Limiting](../ingestion/mediawiki/Rate-Limiting.md#concurrent-api-requests)) |
 | `ARTICLES_CSV_PATH` | `data/articles.csv` | the article list (the default of `--csv`) |
-| `CHUNK_CONFIG` | `A` | chunking: A (256 tokens, 32 overlap), B (512, 64) or C (one paragraph, at most 512) |
+| `CHUNK_CONFIG` | `A` | chunking: A (256 tokens, up to 32 overlap), B (512, up to 64) or C (one paragraph, at most 512) |
 | `INGESTION_SNAPSHOT` | `true` | `true`: each article at its revision on the CSV's `last_edit` date; `false`: the latest revisions (`make ingest-latest`) |
 | `EMBEDDING_MODEL_NAME` | `BAAI/bge-base-en-v1.5` | embedding model; chunks and questions must use the same one |
 | `EMBEDDING_DIMENSION` | `768` | must match the model and the `VECTOR(768)` column ([below](#embedding-dimension)) |

@@ -49,7 +49,7 @@ id,question,correct_article,needs_filter,filter_description,answerable
 48,"Among articles edited before 2026-03-01, which one describes a statistical model of 3D faces?",3D Morphable Model,Y,last_edit < 2026-03-01,Y
 49,"Among articles linked from Large language model, which one covers crafting inputs to steer a model?",Prompt engineering,Y,linked_from = Large language model (verify with links table),Y
 50,"Among articles linked from Artificial intelligence, which one covers testing whether a machine can imitate human conversation?",Turing test,Y,linked_from = Artificial intelligence (verify with links table),Y
-51,"Among articles linked from Convolutional neural network, which one is a large labeled image dataset?",ImageNet,Y,linked_from = Convolutional neural network (verify with links table),Y
+51,"Among articles linked from AlexNet, which one is a large labeled image dataset?",ImageNet,Y,linked_from = AlexNet,Y
 52,"Among Machine learning articles longer than 100000 characters, which one covers projecting data onto directions of maximum variance?",Principal component analysis,Y,root_category = Machine learning AND length > 100000,Y
 53,"Which AI system developed at Stanford in the 1970s was designed to diagnose bacterial infections?",Expert system|History of artificial intelligence|Symbolic artificial intelligence,N,,Y
 54,"What was the name of the first chatbot created by Joseph Weizenbaum in 1966?",History of artificial intelligence|Turing test|Natural language processing|Prompt engineering|Generative AI|Hubert Dreyfus's views on artificial intelligence|Question answering,N,,Y

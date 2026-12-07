@@ -16,6 +16,8 @@ embedding model and dimension, vector index, licence); every other line is one r
 3. refresh the statistics and add the vector index with the snapshot's M and distance,
    then refresh the graph table's statistics (docs/database/Index-State.md);
 4. check the row counts against the header.
+
+If step 2 or 4 fails, the index that step 1 dropped is added again before the error is raised.
 """
 
 from __future__ import annotations
@@ -266,25 +268,32 @@ async def restore_snapshot(database, repository, path: Path, *, dimension: int) 
     await repository.check_dimension()
 
     index = header["vector_index"]
-    await repository.drop_vector_index()
+    previous = await repository.drop_vector_index()
 
-    async with database.get_session() as session:
-        for table in reversed(TABLES):
-            await session.execute(text(f"DELETE FROM {table}"))
-        batch: list[dict[str, Any]] = []
-        current: str | None = None
-        for table, row in rows:
-            if table != current or len(batch) >= BATCH:
-                if batch:
-                    await session.execute(text(_INSERTS[current]), batch)
-                batch, current = [], table
-            batch.append(row)
-        if batch:
-            await session.execute(text(_INSERTS[current]), batch)
+    try:
+        async with database.get_session() as session:
+            for table in reversed(TABLES):
+                await session.execute(text(f"DELETE FROM {table}"))
+            batch: list[dict[str, Any]] = []
+            current: str | None = None
+            for table, row in rows:
+                if table != current or len(batch) >= BATCH:
+                    if batch:
+                        await session.execute(text(_INSERTS[current]), batch)
+                    batch, current = [], table
+                batch.append(row)
+            if batch:
+                await session.execute(text(_INSERTS[current]), batch)
 
-    counts = await database_counts(database)
-    if counts != header["counts"]:
-        raise SnapshotError(f"restored {counts}, the snapshot holds {header['counts']}")
+        counts = await database_counts(database)
+        if counts != header["counts"]:
+            raise SnapshotError(f"restored {counts}, the snapshot holds {header['counts']}")
+    except Exception:
+        # DDL commits at once, so the rollback of the rows does not bring the index back.
+        if previous is not None:
+            name, m, distance = previous
+            await repository.add_vector_index(m=m, distance=distance, name=name)
+        raise
 
     await repository.analyze()
     index_seconds = await repository.add_vector_index(

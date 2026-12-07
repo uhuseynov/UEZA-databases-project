@@ -10,9 +10,9 @@ Every run of `python -m src.evaluation` (and `make eval` and its variants) and e
 - the **Markdown** file holds the tables of the same run;
 - the **label** is what the person running it passed as `--label` (or the kind of run: `faiss`, `sync`, `answers`, `explain`).
 
-`explain` runs have no JSON file. Neither do the `compare-` reports, which [scripts/compare_runs.py](../../scripts/compare_runs.py) writes from other runs and which are named after the run they compare with. So there are 131 files: 63 runs, 2 query-plan reports and 3 comparisons. The undated `explain.md` is an earlier, shorter query-plan report from before the file names carried a timestamp; the dated one is the report the documentation cites.
+`explain` runs have no JSON file. Neither do the `compare-` reports, which [scripts/compare_runs.py](../../scripts/compare_runs.py) writes from other runs and which are named after the run they compare with. So there are 143 files: 69 runs, 2 query-plan reports and 3 comparisons. The undated `explain.md` is an earlier, shorter query-plan report from before the file names carried a timestamp; the dated one is the report the documentation cites.
 
-Each report records its environment, so runs can be told apart: the MariaDB version, the number of articles and chunks, and the embedding model. From 30 October the reports also record the index's `M` and `mhnsw_max_cache_size`, and from 3 December `innodb_buffer_pool_size`. A `kind` field in the JSON says what produced it: `evaluation` (30 runs), `ef_search_sweep` (24), `m_sweep` (2), `faiss_baseline` (4), `sync` (2), `answers` (1).
+Each report records its environment, so runs can be told apart: the MariaDB version, the number of articles and chunks, and the embedding model. From 30 October the reports also record the index's `M` and `mhnsw_max_cache_size`, and from 3 December `innodb_buffer_pool_size`. A `kind` field in the JSON says what produced it: `evaluation` (36 runs), `ef_search_sweep` (24), `m_sweep` (2), `faiss_baseline` (4), `sync` (2), `answers` (1).
 
 ## Which runs support which statement
 
@@ -77,6 +77,26 @@ On the same 6,144 chunks as the reported results ([Repeating the measurement](..
 ### Scale, 3 December
 
 On `ueza_scaled`: 2,615 articles and 43,207 chunks ([Scale](../../docs/database/Scale.md), the table of raw reports there says which run used which index cache and buffer pool). The labels start with `scale-`; the two `faiss` runs of that day are on the same database, the first with the 64 MB cache, the second with 512 MB and a 1 GB buffer pool.
+
+### Question 51 corrected, 7 December
+
+Taken on macOS with the restored snapshot, at commit `eba4193` plus the corrected `data/ground_truth.csv`.
+
+| Runs | What |
+| --- | --- |
+| [`20261207-123548_q51-fixed`](./20261207-123548_q51-fixed.md) | the retrieval table of [Results](../../docs/evaluation/Results.md#retrieval-quality) after the correction |
+| [`20261207-123638_q51-fixed-exact`](./20261207-123638_q51-fixed-exact.md) | the exact search with the same questions |
+
+### Chunk and model comparison, 7 December
+
+Exact search, one run each, 261 articles per variant, with [experiments/choices/run.py](../../experiments/choices/run.py) ([Data decisions](../../docs/data_decisions.md#what-the-comparison-showed)). The latency columns of these reports are not comparable with the others.
+
+| Run | Variant |
+| --- | --- |
+| [`20261207-203621_choice-a-base`](./20261207-203621_choice-a-base.md) | A, bge-base (the shipped choice) |
+| [`20261207-204212_choice-b-base`](./20261207-204212_choice-b-base.md) | B, bge-base |
+| [`20261207-204851_choice-c-base`](./20261207-204851_choice-c-base.md) | C, bge-base |
+| [`20261207-205446_choice-a-small`](./20261207-205446_choice-a-small.md) | A, bge-small |
 
 ## Reproducing a run
 

@@ -255,6 +255,26 @@ async def test_restore_stops_when_the_counts_do_not_match(tmp_path):
         await snapshot.restore_snapshot(database, FakeRepository(database.log), path, dimension=4)
 
     assert "analyze" not in database.log
+    assert database.log[-1] == "add index M=16 cosine"
+
+
+async def test_restore_puts_the_index_back_when_an_insert_fails(tmp_path):
+    path = tmp_path / "s.jsonl.gz"
+    snapshot.write_snapshot(path, header(), ROWS)
+    database = FakeDatabase()
+
+    async def fail_on_chunks(statement, params=None, _execute=database.execute):
+        if str(statement).startswith("INSERT INTO article_chunks"):
+            raise RuntimeError("duplicate entry")
+        return await _execute(statement, params)
+
+    database.execute = fail_on_chunks
+
+    with pytest.raises(RuntimeError, match="duplicate entry"):
+        await snapshot.restore_snapshot(database, FakeRepository(database.log), path, dimension=4)
+
+    assert database.log.count("drop index") == 1
+    assert database.log[-1] == "add index M=16 cosine"
 
 
 async def test_export_writes_every_table(tmp_path):

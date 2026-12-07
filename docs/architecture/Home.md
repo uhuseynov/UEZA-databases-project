@@ -17,7 +17,7 @@ MediaWikiClient ── ArticleCache (latest mode only)        src/ingestion/medi
       ▼
 clean_wikitext                                            src/ingestion/cleaner.py
       ▼
-chunk_article  (config A: 256 tokens, 32 overlap)         src/ingestion/chunker.py
+chunk_article  (config A: 256 tokens, overlap ≤32)        src/ingestion/chunker.py
       ▼
 Embedder  (bge-base-en-v1.5, kind="passage")              src/rag/embedder.py
       ▼
