@@ -75,8 +75,9 @@ Scripts behind the measurements in [Vector Search](../database/Vector-Search.md)
 | [`experiments/vector_filters/`](../../experiments/vector_filters/README.md) | how the vector index behaves with SQL filters and index parameters, on generated vectors | Podman or Docker; starts its own throwaway MariaDB container (password `test`), never the project's stack |
 | [`experiments/index_cache/`](../../experiments/index_cache/README.md) | the index cache, deleted vectors and the graph statistics, on the real data | the Compose database up with all articles loaded; they restart the `db` container and run SQL as root inside it, so do not use the database meanwhile |
 | [`experiments/scale/`](../../experiments/scale/README.md) | the 262 articles plus the 2,353 pages they link to most, in a second database `ueza_scaled`: retrieval, the index, the cache and the buffer pool at 43,207 chunks | the Compose database, the snapshot file and Wikipedia; hours for the ingest; it restarts the `db` container, so do not use the database meanwhile |
+| [`experiments/choices/`](../../experiments/choices/README.md) | chunk configurations A, B, C and `bge-small` against `bge-base` on the ground-truth questions, each in its own database | the Compose database and Wikipedia; about 20 minutes on a recent laptop |
 
-Their output goes to [eval/results](../../eval/results/README.md) (`index_cache`, `scale`) or `experiments/vector_filters/results/` (the generated-vector runs).
+Their output goes to [eval/results](../../eval/results/README.md) (`index_cache`, `scale`, `choices`) or `experiments/vector_filters/results/` (the generated-vector runs).
 
 ## Evaluation output
 

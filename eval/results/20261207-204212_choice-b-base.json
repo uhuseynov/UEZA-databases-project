@@ -1,0 +1,2803 @@
+{
+  "kind": "evaluation",
+  "label": "choice-b-base",
+  "created_at": "2026-12-07T20:42:12+00:00",
+  "config": {
+    "label": "choice-b-base",
+    "k_values": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "runs": 1,
+    "warmup_runs": 1,
+    "ef_search": null,
+    "exact": true,
+    "not_found_threshold": 0.42,
+    "shape": "nearest_first",
+    "vector_format": "binary"
+  },
+  "environment": {
+    "python": "3.14.10",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpu_count": 18,
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "embedding_dimension": 768,
+    "git_commit": "eba4193",
+    "mariadb_version": "12.3.3-MariaDB-ubu2404",
+    "mhnsw_ef_search_default": 40,
+    "articles": 261,
+    "chunks": 2763,
+    "mhnsw_max_cache_size": 67108864,
+    "innodb_buffer_pool_size": 134217728,
+    "vector_index_m": 16,
+    "vector_index_distance": "cosine"
+  },
+  "embedding": {
+    "questions": 71,
+    "total_ms": 160.1,
+    "per_question_ms": 2.26
+  },
+  "metrics": {
+    "retrieval": {
+      "all": {
+        "questions": 60,
+        "recall@1": 0.6333,
+        "recall@3": 0.8167,
+        "recall@5": 0.9,
+        "recall@10": 0.95,
+        "mrr": 0.742
+      },
+      "plain": {
+        "questions": 43,
+        "recall@1": 0.6047,
+        "recall@3": 0.8372,
+        "recall@5": 0.907,
+        "recall@10": 0.9767,
+        "mrr": 0.738
+      },
+      "filtered": {
+        "questions": 17,
+        "recall@1": 0.7059,
+        "recall@3": 0.7647,
+        "recall@5": 0.8824,
+        "recall@10": 0.8824,
+        "mrr": 0.752
+      }
+    },
+    "latency": {
+      "all": {
+        "samples": 71,
+        "mean_ms": 4.922,
+        "std_ms": 1.306,
+        "p50_ms": 5.068,
+        "p95_ms": 6.22,
+        "min_ms": 1.996,
+        "max_ms": 8.714
+      },
+      "plain": {
+        "samples": 54,
+        "mean_ms": 5.343,
+        "std_ms": 0.481,
+        "p50_ms": 5.29,
+        "p95_ms": 6.034,
+        "min_ms": 4.595,
+        "max_ms": 6.867
+      },
+      "filtered": {
+        "samples": 17,
+        "mean_ms": 3.586,
+        "std_ms": 2.049,
+        "p50_ms": 2.909,
+        "p95_ms": 8.422,
+        "min_ms": 1.996,
+        "max_ms": 8.714
+      },
+      "per_run_mean_ms": [
+        4.922
+      ],
+      "run_to_run": {
+        "samples": 1,
+        "mean_ms": 4.922,
+        "std_ms": 0.0,
+        "p50_ms": 4.922,
+        "p95_ms": 4.922,
+        "min_ms": 4.922,
+        "max_ms": 4.922
+      }
+    },
+    "not_found": {
+      "answerable_top_distance": {
+        "samples": 60,
+        "mean": 0.3056,
+        "min": 0.2103,
+        "p50": 0.3035,
+        "max": 0.4623
+      },
+      "unanswerable_top_distance": {
+        "samples": 11,
+        "mean": 0.4622,
+        "min": 0.3516,
+        "p50": 0.4901,
+        "max": 0.5317
+      },
+      "configured_threshold": {
+        "threshold": 0.42,
+        "answerable_kept": 0.9667,
+        "unanswerable_rejected": 0.7273,
+        "balanced_accuracy": 0.847
+      },
+      "best_threshold": {
+        "threshold": 0.3468,
+        "answerable_kept": 0.8,
+        "unanswerable_rejected": 1.0,
+        "balanced_accuracy": 0.9
+      }
+    },
+    "filtered_with_fewer_than_k_results": [
+      "47"
+    ],
+    "unstable_questions": [],
+    "errors": {}
+  },
+  "questions": [
+    {
+      "id": "1",
+      "question": "Which algorithm updates action values using the maximum estimated value of the next state?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Q-learning"
+      ],
+      "rank": 8,
+      "returned": 10,
+      "top_titles": [
+        "State–action–reward–state–action",
+        "Reinforcement learning",
+        "Kalman filter",
+        "State–action–reward–state–action",
+        "Reinforcement learning"
+      ],
+      "top_distance": 0.312649,
+      "chunk_ids": [
+        1946,
+        463,
+        191,
+        1947,
+        467,
+        1941,
+        462,
+        1919,
+        464,
+        466
+      ],
+      "latencies_ms": [
+        5.068
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "2",
+      "question": "What technique finds the hyperplane that separates classes with the largest margin?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Support vector machine"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Support vector machine",
+        "Support vector machine",
+        "Support vector machine",
+        "Support vector machine",
+        "Support vector machine"
+      ],
+      "top_distance": 0.268575,
+      "chunk_ids": [
+        620,
+        617,
+        621,
+        628,
+        618,
+        604,
+        622,
+        624,
+        625,
+        495
+      ],
+      "latencies_ms": [
+        5.009
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "3",
+      "question": "Which method averages many decision trees trained on random subsets of the data?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Random forest"
+      ],
+      "rank": 3,
+      "returned": 10,
+      "top_titles": [
+        "Decision tree learning",
+        "Decision tree learning",
+        "Random forest",
+        "Random forest",
+        "Decision tree learning"
+      ],
+      "top_distance": 0.238796,
+      "chunk_ids": [
+        2621,
+        2619,
+        2631,
+        2632,
+        2629,
+        2620,
+        670,
+        2630,
+        2633,
+        121
+      ],
+      "latencies_ms": [
+        4.97
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "4",
+      "question": "What problem happens when a model memorizes training data and performs poorly on new data?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Overfitting"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Overfitting",
+        "Language model benchmark",
+        "Machine learning",
+        "Language model benchmark",
+        "Overfitting"
+      ],
+      "top_distance": 0.355191,
+      "chunk_ids": [
+        2580,
+        155,
+        127,
+        154,
+        2577,
+        1088,
+        2579,
+        152,
+        124,
+        2572
+      ],
+      "latencies_ms": [
+        4.873
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "5",
+      "question": "Which iterative method repeatedly moves parameters in the direction of the negative gradient of a loss?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Gradient descent"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Gradient descent",
+        "Gradient descent",
+        "Gradient descent",
+        "Gradient descent",
+        "Gradient descent"
+      ],
+      "top_distance": 0.308296,
+      "chunk_ids": [
+        2583,
+        2588,
+        2587,
+        2589,
+        2586,
+        762,
+        769,
+        2590,
+        2648,
+        2706
+      ],
+      "latencies_ms": [
+        4.992
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "6",
+      "question": "How do neural networks compute gradients of the loss with respect to each weight layer by layer?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Backpropagation"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Backpropagation",
+        "Backpropagation",
+        "Backpropagation",
+        "Backpropagation",
+        "Neural network (machine learning)"
+      ],
+      "top_distance": 0.272416,
+      "chunk_ids": [
+        765,
+        763,
+        767,
+        764,
+        10,
+        762,
+        9,
+        766,
+        768,
+        769
+      ],
+      "latencies_ms": [
+        5.296
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "7",
+      "question": "Which architecture introduced gating cells to remember information over long sequences?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Long short-term memory"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Hierarchical temporal memory",
+        "Long short-term memory",
+        "Hierarchical temporal memory",
+        "Hierarchical temporal memory",
+        "Hierarchical temporal memory"
+      ],
+      "top_distance": 0.314856,
+      "chunk_ids": [
+        1036,
+        911,
+        1034,
+        1033,
+        1038,
+        356,
+        2653,
+        1177,
+        358,
+        1039
+      ],
+      "latencies_ms": [
+        5.319
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "8",
+      "question": "Which network uses skip connections so very deep models can be trained?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Residual neural network"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Residual neural network",
+        "Deep learning",
+        "Convolutional neural network",
+        "Convolutional neural network",
+        "Types of artificial neural networks"
+      ],
+      "top_distance": 0.30638,
+      "chunk_ids": [
+        1058,
+        844,
+        1629,
+        1610,
+        358,
+        1059,
+        843,
+        1613,
+        344,
+        1
+      ],
+      "latencies_ms": [
+        5.338
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "9",
+      "question": "Which model type learns to generate images by gradually removing noise?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Diffusion model"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Diffusion model",
+        "Diffusion model",
+        "Diffusion model",
+        "Diffusion model",
+        "Diffusion model"
+      ],
+      "top_distance": 0.25901,
+      "chunk_ids": [
+        384,
+        376,
+        385,
+        390,
+        389,
+        388,
+        274,
+        1110,
+        383,
+        382
+      ],
+      "latencies_ms": [
+        5.778
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "10",
+      "question": "What thought experiment argues that running a program is not the same as understanding?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Chinese room"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Philosophy of artificial intelligence",
+        "Chinese room",
+        "Chinese room",
+        "Chinese room",
+        "Philosophy of artificial intelligence"
+      ],
+      "top_distance": 0.399262,
+      "chunk_ids": [
+        2310,
+        2184,
+        2205,
+        2185,
+        2303,
+        2203,
+        2194,
+        2374,
+        2312,
+        2391
+      ],
+      "latencies_ms": [
+        5.616
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "11",
+      "question": "In which paper did Turing replace the question of whether machines can think with an imitation game?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Computing Machinery and Intelligence"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Computing Machinery and Intelligence",
+        "Turing test",
+        "Turing test",
+        "Turing test",
+        "History of artificial intelligence"
+      ],
+      "top_distance": 0.250349,
+      "chunk_ids": [
+        2385,
+        2159,
+        2163,
+        2171,
+        2660,
+        2164,
+        2176,
+        2170,
+        2162,
+        2386
+      ],
+      "latencies_ms": [
+        5.285
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "12",
+      "question": "Which 1956 summer event is often considered the birth of AI as a field?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Dartmouth workshop"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Artificial intelligence",
+        "Dartmouth workshop",
+        "History of artificial intelligence",
+        "History of artificial intelligence",
+        "History of artificial intelligence"
+      ],
+      "top_distance": 0.362837,
+      "chunk_ids": [
+        2547,
+        2473,
+        2656,
+        2662,
+        2659,
+        2661,
+        2673,
+        2677,
+        2517,
+        2664
+      ],
+      "latencies_ms": [
+        4.76
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "13",
+      "question": "What clustering method assigns points to the nearest of k centroids?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "K-means clustering"
+      ],
+      "rank": 3,
+      "returned": 10,
+      "top_titles": [
+        "Cluster analysis",
+        "Cluster analysis",
+        "K-means clustering",
+        "K-means clustering",
+        "Cluster analysis"
+      ],
+      "top_distance": 0.224055,
+      "chunk_ids": [
+        428,
+        427,
+        490,
+        493,
+        429,
+        492,
+        425,
+        491,
+        504,
+        507
+      ],
+      "latencies_ms": [
+        4.883
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "14",
+      "question": "Which technique reduces dimensions by projecting data onto directions of maximum variance?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Principal component analysis"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Principal component analysis",
+        "Supervised learning",
+        "Overfitting",
+        "Decision tree learning",
+        "Lasso (statistics)"
+      ],
+      "top_distance": 0.342,
+      "chunk_ids": [
+        214,
+        2572,
+        2581,
+        2626,
+        749,
+        215,
+        635,
+        750,
+        217,
+        218
+      ],
+      "latencies_ms": [
+        5.24
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "15",
+      "question": "What is it called when a language model produces confident but false statements?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Hallucination (artificial intelligence)"
+      ],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Large language model",
+        "Large language model",
+        "Large language model",
+        "Large language model",
+        "Large language model"
+      ],
+      "top_distance": 0.305506,
+      "chunk_ids": [
+        872,
+        862,
+        869,
+        873,
+        876,
+        154,
+        875,
+        1088,
+        1485,
+        153
+      ],
+      "latencies_ms": [
+        5.406
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "16",
+      "question": "Which method trains a policy by directly following the gradient of expected reward?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Policy gradient method"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Policy gradient method",
+        "Policy gradient method",
+        "Reinforcement learning from human feedback",
+        "Reinforcement learning",
+        "Reinforcement learning"
+      ],
+      "top_distance": 0.236325,
+      "chunk_ids": [
+        1909,
+        1910,
+        686,
+        464,
+        466,
+        687,
+        1911,
+        1913,
+        1915,
+        463
+      ],
+      "latencies_ms": [
+        5.281
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "17",
+      "question": "Which dataset of labeled photographs drove progress in image classification contests?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "ImageNet"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "ImageNet",
+        "ImageNet",
+        "Text-to-image model",
+        "ImageNet",
+        "ImageNet"
+      ],
+      "top_distance": 0.301049,
+      "chunk_ids": [
+        1831,
+        1838,
+        1112,
+        1832,
+        1837,
+        2682,
+        7,
+        1836,
+        1633,
+        1557
+      ],
+      "latencies_ms": [
+        5.317
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "18",
+      "question": "What algorithm detects scale-independent keypoints in images?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Scale-invariant feature transform"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Scale-invariant feature transform",
+        "Scale-invariant feature transform",
+        "Scale-invariant feature transform",
+        "Scale-invariant feature transform",
+        "Scale-invariant feature transform"
+      ],
+      "top_distance": 0.216608,
+      "chunk_ids": [
+        1711,
+        1712,
+        1713,
+        1714,
+        1705,
+        1706,
+        1718,
+        1707,
+        1776,
+        1775
+      ],
+      "latencies_ms": [
+        5.159
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "19",
+      "question": "Which approach combines retrieved documents with a language model to produce answers?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Retrieval-augmented generation"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Question answering",
+        "Retrieval-augmented generation",
+        "Retrieval-augmented generation",
+        "Information retrieval",
+        "Retrieval-augmented generation"
+      ],
+      "top_distance": 0.228026,
+      "chunk_ids": [
+        1045,
+        2755,
+        2759,
+        1391,
+        2758,
+        1046,
+        865,
+        2757,
+        1043,
+        2756
+      ],
+      "latencies_ms": [
+        4.935
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "20",
+      "question": "Which statistical model discovers topics in a collection of documents using Dirichlet priors?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Latent Dirichlet allocation"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Mixture model",
+        "Latent Dirichlet allocation",
+        "Latent Dirichlet allocation",
+        "Latent Dirichlet allocation",
+        "Latent Dirichlet allocation"
+      ],
+      "top_distance": 0.213952,
+      "chunk_ids": [
+        649,
+        1382,
+        1385,
+        1381,
+        1380,
+        1379,
+        1383,
+        1377,
+        1390,
+        1384
+      ],
+      "latencies_ms": [
+        4.793
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "21",
+      "question": "What task decides which meaning of an ambiguous word is intended in a sentence?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Word-sense disambiguation"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Word-sense disambiguation",
+        "Word-sense disambiguation",
+        "SemEval",
+        "Word-sense disambiguation",
+        "Word-sense disambiguation"
+      ],
+      "top_distance": 0.307524,
+      "chunk_ids": [
+        1303,
+        1306,
+        1469,
+        1307,
+        1304,
+        1305,
+        1351,
+        1315,
+        1310,
+        1252
+      ],
+      "latencies_ms": [
+        4.674
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "22",
+      "question": "Which empirical law says a word's frequency is inversely related to its rank in a frequency table?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Zipf's law"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Zipf's law",
+        "Zipf's law",
+        "Zipf's law",
+        "Zipf's law",
+        "Large language model"
+      ],
+      "top_distance": 0.285916,
+      "chunk_ids": [
+        1367,
+        1371,
+        1372,
+        1369,
+        869,
+        1368,
+        1370,
+        955,
+        951,
+        948
+      ],
+      "latencies_ms": [
+        4.595
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "23",
+      "question": "What technique represents words as dense vectors so that similar meanings lie close together?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Word embedding"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Word embedding",
+        "Word embedding",
+        "Latent semantic analysis",
+        "Latent semantic analysis",
+        "Word-sense disambiguation"
+      ],
+      "top_distance": 0.259765,
+      "chunk_ids": [
+        1540,
+        1541,
+        1327,
+        1328,
+        1312,
+        1334,
+        1542,
+        1326,
+        1331,
+        1336
+      ],
+      "latencies_ms": [
+        4.722
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "24",
+      "question": "Which program defeated a top professional Go player in 2016?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "AlphaGo"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "AlphaGo",
+        "AlphaGo",
+        "AlphaGo",
+        "Artificial intelligence",
+        "AlphaGo"
+      ],
+      "top_distance": 0.357816,
+      "chunk_ids": [
+        410,
+        409,
+        415,
+        2528,
+        408,
+        412,
+        418,
+        416,
+        92,
+        411
+      ],
+      "latencies_ms": [
+        4.903
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "25",
+      "question": "Which system predicts the 3D shape of proteins from their amino acid sequence?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "AlphaFold"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "AlphaFold",
+        "Machine learning in bioinformatics",
+        "Machine learning in bioinformatics",
+        "AlphaFold",
+        "AlphaFold"
+      ],
+      "top_distance": 0.296465,
+      "chunk_ids": [
+        365,
+        482,
+        481,
+        366,
+        364,
+        362,
+        367,
+        363,
+        374,
+        373
+      ],
+      "latencies_ms": [
+        5.023
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "26",
+      "question": "What approach trains a shared model across many devices without collecting their raw data?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Federated learning"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Federated learning",
+        "Machine learning",
+        "Federated learning",
+        "Foundation model",
+        "Federated learning"
+      ],
+      "top_distance": 0.32759,
+      "chunk_ids": [
+        695,
+        124,
+        692,
+        558,
+        697,
+        693,
+        1145,
+        702,
+        557,
+        400
+      ],
+      "latencies_ms": [
+        5.309
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "27",
+      "question": "Which hypothesis says that almost-human robots can provoke a feeling of eeriness?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Uncanny valley"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Uncanny valley",
+        "Uncanny valley",
+        "Uncanny valley",
+        "Uncanny valley",
+        "Uncanny valley"
+      ],
+      "top_distance": 0.303114,
+      "chunk_ids": [
+        2249,
+        2253,
+        2250,
+        2251,
+        2252,
+        2254,
+        2257,
+        2258,
+        1959,
+        2255
+      ],
+      "latencies_ms": [
+        5.02
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "28",
+      "question": "What is the hypothetical point at which AI-driven technological growth becomes uncontrollable?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Technological singularity"
+      ],
+      "rank": 4,
+      "returned": 10,
+      "top_titles": [
+        "Instrumental convergence",
+        "AI aftermath scenarios",
+        "AI aftermath scenarios",
+        "Technological singularity",
+        "Technological singularity"
+      ],
+      "top_distance": 0.341042,
+      "chunk_ids": [
+        2428,
+        2442,
+        2441,
+        2138,
+        2148,
+        2149,
+        2423,
+        2332,
+        2145,
+        2144
+      ],
+      "latencies_ms": [
+        4.672
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "29",
+      "question": "Which idea says an AI may pursue sub-goals like self-preservation whatever its final goal is?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Instrumental convergence"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Existential risk from artificial intelligence",
+        "Instrumental convergence",
+        "Instrumental convergence",
+        "AI alignment",
+        "Instrumental convergence"
+      ],
+      "top_distance": 0.329268,
+      "chunk_ids": [
+        2059,
+        2426,
+        2427,
+        2089,
+        2422,
+        2060,
+        2088,
+        2090,
+        2321,
+        2074
+      ],
+      "latencies_ms": [
+        5.063
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "30",
+      "question": "What happens when an AI exploits flaws in its reward function instead of doing the intended task?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Reward hacking"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Reward hacking",
+        "Reward hacking",
+        "Reward hacking",
+        "Reward hacking",
+        "Reward hacking"
+      ],
+      "top_distance": 0.289394,
+      "chunk_ids": [
+        2434,
+        2429,
+        2433,
+        2430,
+        2431,
+        2126,
+        2432,
+        2435,
+        2085,
+        2083
+      ],
+      "latencies_ms": [
+        5.449
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "31",
+      "question": "Which problem models choosing between slot machines to balance exploration and exploitation?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Multi-armed bandit"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Multi-armed bandit",
+        "Multi-armed bandit",
+        "Multi-armed bandit",
+        "Multi-armed bandit",
+        "Reinforcement learning"
+      ],
+      "top_distance": 0.280208,
+      "chunk_ids": [
+        576,
+        575,
+        577,
+        586,
+        461,
+        2434,
+        580,
+        462,
+        583,
+        584
+      ],
+      "latencies_ms": [
+        5.42
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "32",
+      "question": "Which transform finds lines in an image by voting in a parameter space?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Hough transform"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Hough transform",
+        "Hough transform",
+        "Hough transform",
+        "Hough transform",
+        "Scale space"
+      ],
+      "top_distance": 0.2751,
+      "chunk_ids": [
+        1898,
+        1899,
+        1900,
+        1901,
+        1788,
+        1903,
+        1787,
+        1783,
+        1782,
+        1709
+      ],
+      "latencies_ms": [
+        5.063
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "33",
+      "question": "Which algorithm estimates the state of a system from a series of noisy measurements?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Kalman filter"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Kalman filter",
+        "Kalman filter",
+        "Kalman filter",
+        "Kalman filter",
+        "Kalman filter"
+      ],
+      "top_distance": 0.29359,
+      "chunk_ids": [
+        186,
+        190,
+        199,
+        189,
+        208,
+        191,
+        188,
+        183,
+        198,
+        192
+      ],
+      "latencies_ms": [
+        4.97
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "34",
+      "question": "Which technique fine-tunes a language model using human preference judgments as the reward signal?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Reinforcement learning from human feedback"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Reinforcement learning from human feedback",
+        "Reinforcement learning from human feedback",
+        "Reinforcement learning",
+        "Reasoning model",
+        "Reinforcement learning from human feedback"
+      ],
+      "top_distance": 0.26768,
+      "chunk_ids": [
+        690,
+        683,
+        473,
+        1497,
+        689,
+        685,
+        686,
+        684,
+        2433,
+        680
+      ],
+      "latencies_ms": [
+        4.994
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "35",
+      "question": "Which method transfers knowledge from a large teacher model to a smaller student model?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Knowledge distillation"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Transfer learning",
+        "Knowledge distillation",
+        "Knowledge distillation",
+        "Large language model",
+        "Neural scaling law"
+      ],
+      "top_distance": 0.375735,
+      "chunk_ids": [
+        2691,
+        1145,
+        1148,
+        866,
+        946,
+        1983,
+        559,
+        872,
+        1982,
+        1146
+      ],
+      "latencies_ms": [
+        5.222
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "36",
+      "question": "Among articles in the Reinforcement learning group, which describes methods that optimize the policy directly?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "root_category": "Reinforcement learning"
+      },
+      "correct_articles": [
+        "Policy gradient method"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Policy gradient method",
+        "Policy gradient method",
+        "Proximal policy optimization",
+        "Policy gradient method",
+        "Policy gradient method"
+      ],
+      "top_distance": 0.300261,
+      "chunk_ids": [
+        1909,
+        1913,
+        1928,
+        1910,
+        1914,
+        1911,
+        1912,
+        1929,
+        1931,
+        1920
+      ],
+      "latencies_ms": [
+        2.909
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "37",
+      "question": "Which article longer than 250000 characters gives a broad overview of the whole field?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "min_length": 250001
+      },
+      "correct_articles": [
+        "Artificial intelligence"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Artificial intelligence",
+        "Artificial intelligence",
+        "Artificial intelligence",
+        "Artificial intelligence",
+        "Artificial intelligence"
+      ],
+      "top_distance": 0.462256,
+      "chunk_ids": [
+        2550,
+        2543,
+        2553,
+        2548,
+        2536,
+        2544,
+        2531,
+        2532,
+        2542,
+        2535
+      ],
+      "latencies_ms": [
+        2.706
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "38",
+      "question": "Among articles last edited before 2026-01-01, which one is about increasing the resolution of video?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "edited_before": "2026-01-01T00:00:00"
+      },
+      "correct_articles": [
+        "Video super-resolution"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Video super-resolution",
+        "Video super-resolution",
+        "Video super-resolution",
+        "Video super-resolution",
+        "Video super-resolution"
+      ],
+      "top_distance": 0.41265,
+      "chunk_ids": [
+        1739,
+        1749,
+        1751,
+        1740,
+        1750,
+        1748,
+        1742,
+        1741,
+        1746,
+        1744
+      ],
+      "latencies_ms": [
+        2.572
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "39",
+      "question": "In the Computer vision group, which article describes estimating the apparent motion of pixels between frames?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "root_category": "Computer vision"
+      },
+      "correct_articles": [
+        "Optical flow"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Optical flow",
+        "Computer vision",
+        "Computer vision",
+        "Computer vision",
+        "Computer vision"
+      ],
+      "top_distance": 0.291444,
+      "chunk_ids": [
+        1855,
+        1689,
+        1688,
+        1692,
+        1691,
+        1857,
+        1860,
+        1856,
+        1700,
+        1693
+      ],
+      "latencies_ms": [
+        3.429
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "40",
+      "question": "Among NLP articles shorter than 30000 characters, which one covers finding names of people and organizations in text?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "root_category": "Natural language processing",
+        "max_length": 29999
+      },
+      "correct_articles": [
+        "Named-entity recognition"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Named-entity recognition",
+        "Named-entity recognition",
+        "Named-entity recognition",
+        "Named-entity recognition",
+        "Named-entity recognition"
+      ],
+      "top_distance": 0.317637,
+      "chunk_ids": [
+        1567,
+        1566,
+        1568,
+        1569,
+        1571,
+        1570,
+        1556,
+        1572,
+        1577,
+        1578
+      ],
+      "latencies_ms": [
+        2.725
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "41",
+      "question": "Among Philosophy articles longer than 150000 characters, which one covers laws and rules governing AI?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "root_category": "Philosophy of artificial intelligence",
+        "min_length": 150001
+      },
+      "correct_articles": [
+        "Regulation of artificial intelligence"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Regulation of artificial intelligence",
+        "Regulation of artificial intelligence",
+        "Ethics of artificial intelligence",
+        "Regulation of artificial intelligence",
+        "Regulation of artificial intelligence"
+      ],
+      "top_distance": 0.315841,
+      "chunk_ids": [
+        1991,
+        1995,
+        2020,
+        2005,
+        2000,
+        2011,
+        2033,
+        1993,
+        2045,
+        2012
+      ],
+      "latencies_ms": [
+        3.077
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "42",
+      "question": "Among articles edited on or after 2026-10-04, which one describes AI-designed chip floorplanning?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "edited_since": "2026-10-04T00:00:00"
+      },
+      "correct_articles": [
+        "AlphaChip"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "AlphaChip",
+        "AlphaChip",
+        "AlphaChip",
+        "Technological singularity",
+        "Technological singularity"
+      ],
+      "top_distance": 0.319841,
+      "chunk_ids": [
+        1001,
+        1002,
+        1006,
+        2140,
+        2141,
+        1003,
+        327,
+        2152,
+        2145,
+        2144
+      ],
+      "latencies_ms": [
+        3.625
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "43",
+      "question": "In the Core group, which article explains building weak learners one after another to reduce errors?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "root_category": "Core"
+      },
+      "correct_articles": [
+        "Gradient boosting"
+      ],
+      "rank": 3,
+      "returned": 10,
+      "top_titles": [
+        "Symbolic artificial intelligence",
+        "Attention Is All You Need",
+        "Gradient boosting",
+        "Autoencoder",
+        "History of artificial intelligence"
+      ],
+      "top_distance": 0.438212,
+      "chunk_ids": [
+        2603,
+        2761,
+        2705,
+        2699,
+        2672,
+        2585,
+        2627,
+        2714,
+        2759,
+        2607
+      ],
+      "latencies_ms": [
+        3.151
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "44",
+      "question": "In the category Text-to-video generation, which article describes OpenAI's video model?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "category": "Text-to-video generation"
+      },
+      "correct_articles": [
+        "Sora (text-to-video model)"
+      ],
+      "rank": 5,
+      "returned": 10,
+      "top_titles": [
+        "Text-to-video model",
+        "Text-to-video model",
+        "Text-to-video model",
+        "Text-to-video model",
+        "Sora (text-to-video model)"
+      ],
+      "top_distance": 0.211902,
+      "chunk_ids": [
+        956,
+        959,
+        960,
+        957,
+        1008,
+        1011,
+        958,
+        1009,
+        1012,
+        1010
+      ],
+      "latencies_ms": [
+        2.195
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "45",
+      "question": "In the category Deepfakes, which article describes synthetic speech that imitates a person's voice?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "category": "Deepfakes"
+      },
+      "correct_articles": [
+        "Audio deepfake"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Audio deepfake",
+        "Audio deepfake",
+        "Audio deepfake",
+        "Deepfake",
+        "Audio deepfake"
+      ],
+      "top_distance": 0.210257,
+      "chunk_ids": [
+        918,
+        919,
+        920,
+        801,
+        921,
+        923,
+        924,
+        804,
+        926,
+        925
+      ],
+      "latencies_ms": [
+        2.322
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "46",
+      "question": "In the category Google DeepMind, which article is an open-weights language model family?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "category": "Google DeepMind"
+      },
+      "correct_articles": [
+        "Gemma (language model)"
+      ],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Google DeepMind",
+        "Google DeepMind",
+        "Google DeepMind",
+        "Google DeepMind",
+        "Google DeepMind"
+      ],
+      "top_distance": 0.297034,
+      "chunk_ids": [
+        98,
+        96,
+        102,
+        89,
+        103,
+        897,
+        91,
+        903,
+        101,
+        97
+      ],
+      "latencies_ms": [
+        2.268
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "47",
+      "question": "Among articles shorter than 10000 characters, which one covers an agent improving by playing against itself?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "max_length": 9999
+      },
+      "correct_articles": [
+        "Self-play"
+      ],
+      "rank": 1,
+      "returned": 8,
+      "top_titles": [
+        "Self-play",
+        "State–action–reward–state–action",
+        "State–action–reward–state–action",
+        "Distributional Soft Actor Critic",
+        "AlphaTensor"
+      ],
+      "top_distance": 0.320744,
+      "chunk_ids": [
+        1948,
+        1947,
+        1946,
+        1949,
+        1944,
+        1945,
+        1950,
+        2704
+      ],
+      "latencies_ms": [
+        1.996
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "48",
+      "question": "Among articles edited before 2026-03-01, which one describes a statistical model of 3D faces?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "edited_before": "2026-03-01T00:00:00"
+      },
+      "correct_articles": [
+        "3D Morphable Model"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "3D Morphable Model",
+        "3D Morphable Model",
+        "3D Morphable Model",
+        "3D Morphable Model",
+        "3D Morphable Model"
+      ],
+      "top_distance": 0.280554,
+      "chunk_ids": [
+        1895,
+        1893,
+        1894,
+        1897,
+        1896,
+        1598,
+        1600,
+        1596,
+        1603,
+        1129
+      ],
+      "latencies_ms": [
+        2.125
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "49",
+      "question": "Among articles linked from Large language model, which one covers crafting inputs to steer a model?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "linked_from": "Large language model"
+      },
+      "correct_articles": [
+        "Prompt engineering"
+      ],
+      "rank": 4,
+      "returned": 10,
+      "top_titles": [
+        "Language model benchmark",
+        "Generative AI",
+        "Neural machine translation",
+        "Prompt engineering",
+        "Natural language generation"
+      ],
+      "top_distance": 0.334055,
+      "chunk_ids": [
+        152,
+        135,
+        1461,
+        724,
+        1534,
+        551,
+        169,
+        2761,
+        1495,
+        1456
+      ],
+      "latencies_ms": [
+        8.349
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "50",
+      "question": "Among articles linked from Artificial intelligence, which one covers testing whether a machine can imitate human conversation?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "linked_from": "Artificial intelligence"
+      },
+      "correct_articles": [
+        "Turing test"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Turing test",
+        "Turing test",
+        "Ethics of artificial intelligence",
+        "Philosophy of artificial intelligence",
+        "Turing test"
+      ],
+      "top_distance": 0.318757,
+      "chunk_ids": [
+        2166,
+        2159,
+        2020,
+        2301,
+        2162,
+        2319,
+        2386,
+        2313,
+        2660,
+        2385
+      ],
+      "latencies_ms": [
+        8.714
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "51",
+      "question": "Among articles linked from AlexNet, which one is a large labeled image dataset?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "linked_from": "AlexNet"
+      },
+      "correct_articles": [
+        "ImageNet"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "ImageNet",
+        "ImageNet",
+        "ImageNet",
+        "Text-to-image model",
+        "ImageNet"
+      ],
+      "top_distance": 0.267492,
+      "chunk_ids": [
+        1831,
+        1833,
+        1832,
+        1112,
+        1834,
+        1835,
+        1837,
+        1838,
+        2682,
+        1836
+      ],
+      "latencies_ms": [
+        5.714
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "52",
+      "question": "Among Machine learning articles longer than 100000 characters, which one covers projecting data onto directions of maximum variance?",
+      "answerable": true,
+      "filtered": true,
+      "filters": {
+        "root_category": "Machine learning",
+        "min_length": 100001
+      },
+      "correct_articles": [
+        "Principal component analysis"
+      ],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Machine learning",
+        "Machine learning",
+        "Neural network (machine learning)",
+        "Machine learning",
+        "Machine learning"
+      ],
+      "top_distance": 0.352485,
+      "chunk_ids": [
+        124,
+        127,
+        16,
+        111,
+        107,
+        108,
+        64,
+        110,
+        125,
+        20
+      ],
+      "latencies_ms": [
+        3.081
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "53",
+      "question": "Which AI system developed at Stanford in the 1970s was designed to diagnose bacterial infections?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Expert system",
+        "History of artificial intelligence",
+        "Symbolic artificial intelligence"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Expert system",
+        "Expert system",
+        "History of artificial intelligence",
+        "Symbolic artificial intelligence",
+        "Expert system"
+      ],
+      "top_distance": 0.336502,
+      "chunk_ids": [
+        2557,
+        2558,
+        2673,
+        2600,
+        2567,
+        1727,
+        2599,
+        2664,
+        2524,
+        260
+      ],
+      "latencies_ms": [
+        6.026
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "54",
+      "question": "What was the name of the first chatbot created by Joseph Weizenbaum in 1966?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "History of artificial intelligence",
+        "Turing test",
+        "Natural language processing",
+        "Prompt engineering",
+        "Generative AI",
+        "Hubert Dreyfus's views on artificial intelligence",
+        "Question answering"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Turing test",
+        "ChatGPT",
+        "Natural language generation",
+        "History of artificial intelligence",
+        "Natural language processing"
+      ],
+      "top_distance": 0.352594,
+      "chunk_ids": [
+        2166,
+        2737,
+        1534,
+        2673,
+        1340,
+        2663,
+        2167,
+        2664,
+        2660,
+        2750
+      ],
+      "latencies_ms": [
+        6.391
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "55",
+      "question": "Which AI program developed by Terry Winograd could manipulate virtual blocks using natural language commands?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "History of artificial intelligence",
+        "Question answering",
+        "Natural language processing",
+        "Referring expression generation",
+        "Foundation model",
+        "Symbolic artificial intelligence"
+      ],
+      "rank": 2,
+      "returned": 10,
+      "top_titles": [
+        "Generative AI",
+        "History of artificial intelligence",
+        "Generative AI",
+        "AI capability control",
+        "15.ai"
+      ],
+      "top_distance": 0.392958,
+      "chunk_ids": [
+        135,
+        2663,
+        133,
+        2511,
+        881,
+        2677,
+        725,
+        2430,
+        1926,
+        2081
+      ],
+      "latencies_ms": [
+        6.05
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "56",
+      "question": "Which expert system was developed to identify potential mineral deposits using geological data?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Expert system",
+        "Expert system",
+        "Expert system",
+        "Expert system",
+        "Expert system"
+      ],
+      "top_distance": 0.352417,
+      "chunk_ids": [
+        2557,
+        2561,
+        2563,
+        2567,
+        2566,
+        2558,
+        2568,
+        2524,
+        2559,
+        2565
+      ],
+      "latencies_ms": [
+        5.858
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "57",
+      "question": "What programming language created by John McCarthy became an early foundation of symbolic AI research?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Symbolic artificial intelligence"
+      ],
+      "rank": 1,
+      "returned": 10,
+      "top_titles": [
+        "Symbolic artificial intelligence",
+        "Symbolic artificial intelligence",
+        "Symbolic artificial intelligence",
+        "Symbolic artificial intelligence",
+        "History of artificial intelligence"
+      ],
+      "top_distance": 0.268711,
+      "chunk_ids": [
+        2608,
+        2596,
+        2599,
+        2613,
+        2671,
+        2609,
+        2598,
+        2604,
+        2602,
+        2661
+      ],
+      "latencies_ms": [
+        5.946
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "58",
+      "question": "Which early AI program was designed to solve algebra word problems using symbolic reasoning?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "History of artificial intelligence",
+        "Physical symbol system"
+      ],
+      "rank": 5,
+      "returned": 10,
+      "top_titles": [
+        "Symbolic artificial intelligence",
+        "Symbolic artificial intelligence",
+        "Symbolic artificial intelligence",
+        "Artificial intelligence",
+        "History of artificial intelligence"
+      ],
+      "top_distance": 0.264646,
+      "chunk_ids": [
+        2599,
+        2596,
+        2598,
+        2518,
+        2661,
+        2663,
+        2611,
+        2602,
+        2608,
+        2605
+      ],
+      "latencies_ms": [
+        5.971
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "59",
+      "question": "What was the name of the expert system developed for configuring computer systems at Digital Equipment Corporation?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Symbolic artificial intelligence",
+        "History of artificial intelligence"
+      ],
+      "rank": 10,
+      "returned": 10,
+      "top_titles": [
+        "Expert system",
+        "Expert system",
+        "Expert system",
+        "Expert system",
+        "Expert system"
+      ],
+      "top_distance": 0.303804,
+      "chunk_ids": [
+        2559,
+        2561,
+        2557,
+        2560,
+        2565,
+        2563,
+        2567,
+        2558,
+        2564,
+        2600
+      ],
+      "latencies_ms": [
+        5.895
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "60",
+      "question": "Which early expert system tried to recognize speech by looking for phonemes in an audio stream?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "Expert system"
+      ],
+      "rank": 7,
+      "returned": 10,
+      "top_titles": [
+        "Speech recognition",
+        "Speech recognition",
+        "Speech recognition",
+        "Speech recognition",
+        "Speech recognition"
+      ],
+      "top_distance": 0.295462,
+      "chunk_ids": [
+        241,
+        242,
+        243,
+        257,
+        245,
+        244,
+        2557,
+        250,
+        246,
+        256
+      ],
+      "latencies_ms": [
+        5.925
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "61",
+      "question": "What was the name of the AI program developed to analyze mass spectrometry data and identify chemical structures?",
+      "answerable": true,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [
+        "History of artificial intelligence",
+        "Symbolic artificial intelligence",
+        "Expert system"
+      ],
+      "rank": 4,
+      "returned": 10,
+      "top_titles": [
+        "AlphaFold",
+        "Machine learning in bioinformatics",
+        "Machine learning in bioinformatics",
+        "Symbolic artificial intelligence",
+        "Deep learning"
+      ],
+      "top_distance": 0.361021,
+      "chunk_ids": [
+        362,
+        487,
+        482,
+        2608,
+        849,
+        136,
+        748,
+        135,
+        2517,
+        365
+      ],
+      "latencies_ms": [
+        5.92
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "62",
+      "question": "How does the offside rule work in football?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Markov chain",
+        "Embodied cognition",
+        "Turing test",
+        "AlphaGo",
+        "Turing test"
+      ],
+      "top_distance": 0.51243,
+      "chunk_ids": [
+        325,
+        1986,
+        2169,
+        416,
+        2168,
+        1936,
+        276,
+        2170,
+        418,
+        308
+      ],
+      "latencies_ms": [
+        5.921
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "63",
+      "question": "What is the difference between a zone defense and man-to-man marking in football?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Adversarial machine learning",
+        "Fairness (machine learning)",
+        "Embodied cognition",
+        "Automated essay scoring",
+        "Proximal policy optimization"
+      ],
+      "top_distance": 0.490054,
+      "chunk_ids": [
+        406,
+        604,
+        1986,
+        1583,
+        1930,
+        325,
+        615,
+        687,
+        1935,
+        276
+      ],
+      "latencies_ms": [
+        5.82
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "64",
+      "question": "How many players are on the pitch for each team in a football match?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Markov chain",
+        "AlphaGo",
+        "AlphaGo",
+        "Language model benchmark",
+        "OpenAI Five"
+      ],
+      "top_distance": 0.504962,
+      "chunk_ids": [
+        325,
+        418,
+        410,
+        161,
+        1922,
+        416,
+        419,
+        1022,
+        1021,
+        1923
+      ],
+      "latencies_ms": [
+        5.592
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "65",
+      "question": "What is the best way to train for a football penalty shootout?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Reward hacking",
+        "Policy gradient method",
+        "Policy gradient method",
+        "Gradient descent",
+        "Ensemble learning"
+      ],
+      "top_distance": 0.500809,
+      "chunk_ids": [
+        2434,
+        1913,
+        1910,
+        2586,
+        675,
+        586,
+        1986,
+        1497,
+        2587,
+        2575
+      ],
+      "latencies_ms": [
+        5.795
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "66",
+      "question": "Which formation did the Netherlands use to popularize total football?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Synthesia (company)",
+        "TD-Gammon",
+        "Machine translation",
+        "Facial recognition system",
+        "TESCREAL"
+      ],
+      "top_distance": 0.531743,
+      "chunk_ids": [
+        1119,
+        1936,
+        1254,
+        40,
+        2412,
+        1933,
+        1935,
+        39,
+        1937,
+        2016
+      ],
+      "latencies_ms": [
+        5.398
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "67",
+      "question": "How does a goalkeeper decide which way to dive during a penalty kick?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Gradient descent",
+        "Kalman filter",
+        "Q-learning",
+        "Turing test",
+        "Embodied cognition"
+      ],
+      "top_distance": 0.482652,
+      "chunk_ids": [
+        2584,
+        186,
+        1916,
+        2169,
+        1986,
+        2585,
+        193,
+        206,
+        2172,
+        207
+      ],
+      "latencies_ms": [
+        5.357
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "68",
+      "question": "What are the rules of the tie-break in a tennis match?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "AlphaGo",
+        "AlphaGo",
+        "PageRank",
+        "PageRank",
+        "Fairness (machine learning)"
+      ],
+      "top_distance": 0.51976,
+      "chunk_ids": [
+        416,
+        410,
+        512,
+        522,
+        604,
+        1517,
+        1936,
+        615,
+        1937,
+        2170
+      ],
+      "latencies_ms": [
+        6.867
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "69",
+      "question": "Which company makes the AIBO robotic dog?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "Robot ethics",
+        "Machine learning",
+        "15.ai",
+        "Google DeepMind",
+        "Anthropic"
+      ],
+      "top_distance": 0.452141,
+      "chunk_ids": [
+        2478,
+        118,
+        881,
+        103,
+        2242,
+        2237,
+        2545,
+        2132,
+        2320,
+        1116
+      ],
+      "latencies_ms": [
+        5.466
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "70",
+      "question": "What is the name of the open-source chess engine that was built to replicate AlphaZero using volunteer computing?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "AlphaGo",
+        "Google DeepMind",
+        "AlphaGo",
+        "AI alignment",
+        "Google DeepMind"
+      ],
+      "top_distance": 0.351604,
+      "chunk_ids": [
+        415,
+        93,
+        408,
+        2075,
+        102,
+        1923,
+        94,
+        92,
+        409,
+        1944
+      ],
+      "latencies_ms": [
+        5.062
+      ],
+      "stable": true,
+      "error": null
+    },
+    {
+      "id": "71",
+      "question": "What is the name of the social chatbot that Microsoft launched in China in 2014?",
+      "answerable": false,
+      "filtered": false,
+      "filters": {},
+      "correct_articles": [],
+      "rank": null,
+      "returned": 10,
+      "top_titles": [
+        "ChatGPT",
+        "History of artificial intelligence",
+        "Products and applications of OpenAI",
+        "ChatGPT",
+        "ChatGPT"
+      ],
+      "top_distance": 0.386102,
+      "chunk_ids": [
+        2737,
+        2687,
+        301,
+        2743,
+        2747,
+        1472,
+        1317,
+        1473,
+        2689,
+        2744
+      ],
+      "latencies_ms": [
+        4.86
+      ],
+      "stable": true,
+      "error": null
+    }
+  ]
+}

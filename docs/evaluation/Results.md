@@ -4,7 +4,7 @@
 
 The measured results of the project, from `make eval` and the `python -m src.evaluation` commands. The method, the metrics and the commands are in [Evaluation](./Home.md); the raw reports behind these numbers are listed in the [eval/results index](../../eval/results/README.md).
 
-Measured on 30 October 2026 on our laptop (Windows 11, 12 logical CPUs, Docker Desktop) with MariaDB 12.3.3, the embedding model `BAAI/bge-base-en-v1.5` (768 dimensions), chunks of 256 tokens with 32 tokens overlap, `M=16`, `mhnsw_ef_search` 40 and a 64 MB index cache. The corpus is all 262 articles, 6,144 chunks. The questions are [data/ground_truth.csv](../../data/ground_truth.csv): 71 questions, 43 plain, 17 with SQL filters and 11 whose answer is not in the articles. The run embeds all questions first, discards one warm-up pass and then times 5 passes. It was taken after a restart of the database, the state a running service is in.
+Measured on 30 October 2026 on our laptop (Windows 11, 12 logical CPUs, Docker Desktop) with MariaDB 12.3.3, the embedding model `BAAI/bge-base-en-v1.5` (768 dimensions), chunks of 256 tokens with up to 32 tokens of overlap ([why](../data_decisions.md#chunk-size-and-overlap)), `M=16`, `mhnsw_ef_search` 40 and a 64 MB index cache. The corpus is all 262 articles, 6,144 chunks. The questions are [data/ground_truth.csv](../../data/ground_truth.csv): 71 questions, 43 plain, 17 with SQL filters and 11 whose answer is not in the articles. The run embeds all questions first, discards one warm-up pass and then times 5 passes. It was taken after a restart of the database, the state a running service is in.
 
 Raw output: the [run](../../eval/results/20261030-204715_final.md), the [`mhnsw_ef_search` sweep](../../eval/results/20261030-204644_final-ef-sweep.md), the [M sweep](../../eval/results/20261030-203723_m-sweep.md) and the [query plans](../../eval/results/20261030-195010_explain.md), with a JSON file next to each run that holds every question.
 
@@ -14,11 +14,13 @@ Recall@k is the share of answerable questions where a chunk of a correct article
 
 | Questions | n | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR |
 | --- | --- | --- | --- | --- | --- | --- |
-| all answerable | 60 | 0.617 | 0.800 | 0.867 | 0.950 | 0.733 |
+| all answerable | 60 | 0.633 | 0.817 | 0.883 | 0.967 | 0.749 |
 | plain | 43 | 0.605 | 0.837 | 0.907 | 0.977 | 0.744 |
-| with filters | 17 | 0.647 | 0.706 | 0.765 | 0.882 | 0.703 |
+| with filters | 17 | 0.706 | 0.765 | 0.824 | 0.941 | 0.762 |
 
-These are exactly the numbers of the exact search over every chunk ([full scan](../../eval/results/20261030-195546_exact-binary.md)): the 5% of nearest chunks the index misses did not cost a correct article. Three questions miss at k = 10. Two of them are filtered (the ImageNet question behind "linked from Convolutional neural network" and the PCA question behind "Machine learning, longer than 100,000 characters"); for the third, the chunks of "Large language model" outrank the article "Hallucination (artificial intelligence)". When the right article is not first, the first result is usually a closely related article: SARSA for the Q-learning question, "Google DeepMind" for AlphaGo, "Decision tree learning" for the random forest question and "Cluster analysis" for k-means.
+These are exactly the numbers of the exact search over every chunk ([full scan](../../eval/results/20261207-123638_q51-fixed-exact.md)): the 5% of nearest chunks the index misses did not cost a correct article. Two questions miss at k = 10. One is filtered (the PCA question behind "Machine learning, longer than 100,000 characters"); for the other, the chunks of "Large language model" outrank the article "Hallucination (artificial intelligence)". When the right article is not first, the first result is usually a closely related article: SARSA for the Q-learning question, "Google DeepMind" for AlphaGo, "Decision tree learning" for the random forest question and "Cluster analysis" for k-means.
+
+**Question 51 was corrected on 7 December 2026.** It asked for ImageNet among the articles linked from "Convolutional neural network", which does not link to it, so the filter excluded the right answer and no search could find it. It now asks among the articles linked from "AlexNet". The table above is from the [run after the correction](../../eval/results/20261207-123548_q51-fixed.md) (macOS, the restored snapshot). The other measurements on this page and on the [Scale](../database/Scale.md) and [FAISS Baseline](../database/FAISS-Baseline.md) pages were taken with the old question, which is why they show a Recall@10 of 0.950 on the 262 articles.
 
 ## Latency
 

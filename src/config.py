@@ -70,8 +70,8 @@ class Settings(BaseSettings):
 
     chunk_config: Literal["A", "B", "C"] = "A"
 
-    # A: 256 tokens, 32 overlap
-    # B: 512 tokens, 64 overlap
+    # A: 256 tokens, up to 32 overlap
+    # B: 512 tokens, up to 64 overlap
     # C: Paragraph-based, max 512 tokens, no overlap
 
     ingestion_snapshot: bool = True
